@@ -1767,3 +1767,767 @@ function() {
 console.log(
   "QCAI Active File / Photo Extension v1.3 loaded"
 );
+/* =========================================================
+   QCAI SECURITY + MENU FIX v1.4
+   보안 적용 후 메뉴/API 구동 복구
+========================================================= */
+
+
+/* =========================================================
+   API 요청에 보안 세션 쿠키 자동 포함
+========================================================= */
+
+API.request = async function(path, options = {}) {
+
+  const config = {
+    credentials: "same-origin",
+    ...options
+  };
+
+
+  if (!(options.body instanceof FormData)) {
+
+    config.headers = {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    };
+
+  } else {
+
+    config.headers = {
+      ...(options.headers || {})
+    };
+
+  }
+
+
+  const response =
+    await fetch(
+      path,
+      config
+    );
+
+
+  const contentType =
+    response.headers.get(
+      "content-type"
+    ) || "";
+
+
+  let data;
+
+
+  if (
+    contentType.includes(
+      "application/json"
+    )
+  ) {
+
+    data =
+      await response.json();
+
+  } else {
+
+    data =
+      await response.text();
+
+  }
+
+
+  if (!response.ok) {
+
+    if (
+      response.status === 401
+    ) {
+
+      throw new Error(
+        "로그인이 필요합니다."
+      );
+
+    }
+
+
+    throw new Error(
+      data?.error ||
+      data?.message ||
+      `HTTP ${response.status}`
+    );
+
+  }
+
+
+  return data;
+};
+
+
+/* =========================================================
+   실제 서버 로그인
+========================================================= */
+
+window.doLogin =
+async function() {
+
+  const userInput =
+    document.getElementById(
+      "uid"
+    );
+
+  const passwordInput =
+    document.getElementById(
+      "pw"
+    );
+
+
+  const username =
+    userInput?.value.trim() || "";
+
+  const password =
+    passwordInput?.value || "";
+
+
+  if (
+    !username ||
+    !password
+  ) {
+
+    alert(
+      "아이디와 비밀번호를 입력하세요."
+    );
+
+    return;
+  }
+
+
+  const button =
+    document.querySelector(
+      ".login-submit"
+    );
+
+
+  const oldText =
+    button?.textContent;
+
+
+  try {
+
+    if (button) {
+
+      button.disabled =
+        true;
+
+      button.textContent =
+        "로그인 확인 중...";
+
+    }
+
+
+    const response =
+      await fetch(
+        "/api/auth/login",
+        {
+          method: "POST",
+
+          credentials:
+            "same-origin",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body:
+            JSON.stringify({
+              username,
+              password
+            })
+        }
+      );
+
+
+    const data =
+      await response.json();
+
+
+    if (!response.ok) {
+
+      throw new Error(
+        data.error ||
+        "로그인 실패"
+      );
+
+    }
+
+
+    /* 로그인 창 닫기 */
+
+    document
+      .getElementById(
+        "login"
+      )
+      ?.classList
+      .add(
+        "hidden"
+      );
+
+
+    /* 홈페이지 숨기기 */
+
+    document
+      .getElementById(
+        "site"
+      )
+      ?.classList
+      .add(
+        "hidden"
+      );
+
+
+    /* QCAI 시스템 표시 */
+
+    document
+      .getElementById(
+        "app"
+      )
+      ?.classList
+      .remove(
+        "hidden"
+      );
+
+
+    /*
+      사용자가 홈페이지에서
+      용접검사/도면AI 등을 눌렀다면
+      해당 메뉴로 바로 이동
+    */
+
+    const target =
+      window.pendingPage ||
+      pendingPage ||
+      "dash";
+
+
+    await show(
+      target
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      "QCAI LOGIN ERROR",
+      error
+    );
+
+
+    alert(
+      error.message ||
+      "로그인에 실패했습니다."
+    );
+
+
+  } finally {
+
+    if (button) {
+
+      button.disabled =
+        false;
+
+      button.textContent =
+        oldText ||
+        "QCAI 접속 →";
+
+    }
+
+  }
+
+};
+
+
+/* =========================================================
+   로그아웃
+========================================================= */
+
+window.logout =
+async function() {
+
+  try {
+
+    await fetch(
+      "/api/auth/logout",
+      {
+        method: "POST",
+        credentials:
+          "same-origin"
+      }
+    );
+
+  } catch (error) {
+
+    console.error(
+      "LOGOUT ERROR",
+      error
+    );
+
+  }
+
+
+  document
+    .getElementById(
+      "app"
+    )
+    ?.classList
+    .add(
+      "hidden"
+    );
+
+
+  document
+    .getElementById(
+      "login"
+    )
+    ?.classList
+    .add(
+      "hidden"
+    );
+
+
+  document
+    .getElementById(
+      "site"
+    )
+    ?.classList
+    .remove(
+      "hidden"
+    );
+
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+};
+
+
+/* =========================================================
+   HOME → 각 기능 메뉴 연결
+========================================================= */
+
+window.openProduct =
+function(page) {
+
+  /*
+    index.html에서 사용하는 메뉴명과
+    실제 app.js 메뉴명을 통일
+  */
+
+  const map = {
+
+    dashboard:
+      "dash",
+
+    dash:
+      "dash",
+
+    project:
+      "project",
+
+    drawing:
+      "drawing",
+
+    field:
+      "field",
+
+    wir:
+      "wir",
+
+    weld:
+      "weld",
+
+    material:
+      "material",
+
+    inventory:
+      "material",
+
+    prod:
+      "prod",
+
+    productivity:
+      "prod",
+
+    progress:
+      "progress",
+
+    photo:
+      "photos",
+
+    photos:
+      "photos",
+
+    punch:
+      "punch",
+
+    report:
+      "report",
+
+    admin:
+      "admin"
+
+  };
+
+
+  pendingPage =
+    map[page] ||
+    page ||
+    "dash";
+
+
+  const loginBox =
+    document.getElementById(
+      "login"
+    );
+
+
+  loginBox
+    ?.classList
+    .remove(
+      "hidden"
+    );
+
+};
+
+
+/* =========================================================
+   MENU 이동 함수 안전화
+========================================================= */
+
+window.qcaiMenu =
+async function(page) {
+
+  try {
+
+    await show(
+      page
+    );
+
+  } catch (error) {
+
+    console.error(
+      "MENU ERROR",
+      error
+    );
+
+
+    if (
+      String(
+        error.message
+      ).includes(
+        "로그인"
+      )
+    ) {
+
+      document
+        .getElementById(
+          "app"
+        )
+        ?.classList
+        .add(
+          "hidden"
+        );
+
+
+      document
+        .getElementById(
+          "login"
+        )
+        ?.classList
+        .remove(
+          "hidden"
+        );
+
+    }
+
+  }
+
+};
+
+
+/* =========================================================
+   기존 메뉴 버튼 다시 연결
+========================================================= */
+
+function reconnectQCAIMenu() {
+
+  document
+    .querySelectorAll(
+      "#menu button"
+    )
+    .forEach(
+      button => {
+
+        button.onclick =
+          async function() {
+
+            const page =
+              button.dataset.id;
+
+            if (!page) {
+              return;
+            }
+
+
+            await qcaiMenu(
+              page
+            );
+
+          };
+
+      }
+    );
+
+}
+
+
+/* =========================================================
+   현재 로그인 여부 확인
+========================================================= */
+
+async function checkQCAISession() {
+
+  try {
+
+    const response =
+      await fetch(
+        "/api/auth/me",
+        {
+          method: "GET",
+
+          credentials:
+            "same-origin"
+        }
+      );
+
+
+    if (!response.ok) {
+
+      return false;
+
+    }
+
+
+    const data =
+      await response.json();
+
+
+    return (
+      data.ok === true
+    );
+
+
+  } catch {
+
+    return false;
+
+  }
+
+}
+
+
+/* =========================================================
+   이미 로그인되어 있다면 세션 복구
+========================================================= */
+
+window.restoreQCAISession =
+async function() {
+
+  const loggedIn =
+    await checkQCAISession();
+
+
+  if (!loggedIn) {
+
+    return false;
+
+  }
+
+
+  document
+    .getElementById(
+      "login"
+    )
+    ?.classList
+    .add(
+      "hidden"
+    );
+
+
+  document
+    .getElementById(
+      "site"
+    )
+    ?.classList
+    .add(
+      "hidden"
+    );
+
+
+  document
+    .getElementById(
+      "app"
+    )
+    ?.classList
+    .remove(
+      "hidden"
+    );
+
+
+  reconnectQCAIMenu();
+
+
+  await show(
+    "dash"
+  );
+
+
+  return true;
+
+};
+
+
+/* =========================================================
+   show() 실행 후 메뉴 이벤트 재연결
+========================================================= */
+
+const QCAI_SHOW_ORIGINAL =
+  window.show || show;
+
+
+window.show =
+show =
+async function(page) {
+
+  try {
+
+    await QCAI_SHOW_ORIGINAL(
+      page
+    );
+
+
+    reconnectQCAIMenu();
+
+
+  } catch (error) {
+
+    console.error(
+      "QCAI SHOW ERROR",
+      error
+    );
+
+
+    if (
+      String(
+        error.message
+      ).includes(
+        "로그인"
+      )
+    ) {
+
+      document
+        .getElementById(
+          "app"
+        )
+        ?.classList
+        .add(
+          "hidden"
+        );
+
+
+      document
+        .getElementById(
+          "login"
+        )
+        ?.classList
+        .remove(
+          "hidden"
+        );
+
+
+      return;
+
+    }
+
+
+    const box =
+      document.getElementById(
+        "content"
+      );
+
+
+    if (box) {
+
+      box.innerHTML = `
+
+        <div class="pagehead">
+
+          <div>
+
+            <h1>
+              QCAI Engine
+            </h1>
+
+            <p>
+              메뉴 데이터를 불러오지 못했습니다.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="panel">
+
+          <span class="badge ng">
+            ERROR
+          </span>
+
+          <p style="margin-top:12px">
+
+            ${e(
+              error.message ||
+              "Unknown error"
+            )}
+
+          </p>
+
+        </div>
+      `;
+
+    }
+
+  }
+
+};
+
+
+/* =========================================================
+   DOM 준비 완료
+========================================================= */
+
+document.addEventListener(
+  "DOMContentLoaded",
+  function() {
+
+    reconnectQCAIMenu();
+
+  }
+);
+
+
+/* =========================================================
+   QCAI FIX READY
+========================================================= */
+
+console.log(
+  "QCAI Security/Menu Fix v1.4 READY"
+);

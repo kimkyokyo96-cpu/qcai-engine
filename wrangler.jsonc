@@ -3,6 +3,7 @@
   "name": "qcai-engine",
   "main": "src/index.js",
   "compatibility_date": "2026-08-24",
+
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -10,19 +11,15 @@
       "/api/*"
     ]
   },
+
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "qcai-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "93b291e4-072e-4444-b7f6-cb4e8620bc73"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "FILES",
-      "bucket_name": "qcai-files"
-    }
-  ],
+
   "vars": {
     "APP_NAME": "QCAI Professional",
     "APP_DOMAIN": "qcaii.store"

@@ -1,3 +1,4 @@
+
 const QCAI = {
   version: "2.0",
   domain: "qcaii.store",

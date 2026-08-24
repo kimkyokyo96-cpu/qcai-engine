@@ -79,3 +79,4 @@ CREATE TABLE IF NOT EXISTS files(
 CREATE INDEX IF NOT EXISTS idx_field_joint ON field_welds(joint_no);
 CREATE INDEX IF NOT EXISTS idx_wir_joint ON wirs(joint_no);
 CREATE INDEX IF NOT EXISTS idx_insp_joint ON weld_inspections(joint_no);
+

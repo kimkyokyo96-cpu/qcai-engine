@@ -1,134 +1,1180 @@
+const QCAI = {
+  version: "2.0",
+  domain: "qcaii.store",
+  pendingPage: "dash",
+
+  cache: {
+    projects: [],
+    field: [],
+    wir: [],
+    weld: [],
+    materials: [],
+    productivity: [],
+    progress: [],
+    punch: [],
+    dashboard: {}
+  },
+
+  files: {
+    drawing: null,
+    weld: null,
+    photos: [],
+    field: null,
+    wir: null,
+    material: null
+  }
+};
+
+
+/* =========================================================
+   DOM HELPERS
+========================================================= */
+
+function el(id) {
+  return document.getElementById(id);
+}
+
+function siteEl() {
+  return el("site");
+}
+
+function appEl() {
+  return el("app");
+}
+
+function loginEl() {
+  return el("login");
+}
+
+function contentEl() {
+  return el("content");
+}
+
+
+/* =========================================================
+   HTML ESCAPE
+========================================================= */
+
+function esc(value) {
+
+  return String(value ?? "")
+    .replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+
+}
+
+
+/* =========================================================
+   API
+========================================================= */
+
 const API = {
+
   async request(path, options = {}) {
-    const res = await fetch(path, {
-      headers: {
+
+    const config = {
+      credentials: "same-origin",
+      ...options
+    };
+
+    if (!(options.body instanceof FormData)) {
+
+      config.headers = {
         "Content-Type": "application/json",
         ...(options.headers || {})
-      },
-      ...options
-    });
+      };
 
-    const ct = res.headers.get("content-type") || "";
-    const data = ct.includes("application/json")
-      ? await res.json()
-      : await res.text();
+    }
 
-    if (!res.ok) {
-      throw new Error(
+    const response =
+      await fetch(path, config);
+
+
+    const contentType =
+      response.headers.get("content-type") || "";
+
+
+    let data;
+
+    if (contentType.includes("application/json")) {
+
+      data = await response.json();
+
+    } else {
+
+      data = await response.text();
+
+    }
+
+
+    if (!response.ok) {
+
+      const message =
         data?.error ||
         data?.message ||
-        `HTTP ${res.status}`
-      );
+        `HTTP ${response.status}`;
+
+
+      const error =
+        new Error(message);
+
+      error.status =
+        response.status;
+
+      throw error;
     }
+
 
     return data;
   },
+
 
   health() {
     return this.request("/api/health");
   },
 
+  session() {
+    return this.request("/api/auth/me");
+  },
+
+  login(username, password) {
+
+    return this.request(
+      "/api/auth/login",
+      {
+        method: "POST",
+
+        body:
+          JSON.stringify({
+            username,
+            password
+          })
+      }
+    );
+  },
+
+  logout() {
+
+    return this.request(
+      "/api/auth/logout",
+      {
+        method: "POST"
+      }
+    );
+  },
+
+
   dashboard() {
     return this.request("/api/dashboard");
   },
+
 
   projects() {
     return this.request("/api/projects");
   },
 
   addProject(data) {
-    return this.request("/api/projects", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/projects",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   fieldWelds() {
     return this.request("/api/field-welds");
   },
 
   addFieldWeld(data) {
-    return this.request("/api/field-welds", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/field-welds",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   wirs() {
     return this.request("/api/wirs");
   },
 
   addWir(data) {
-    return this.request("/api/wirs", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/wirs",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   inspections() {
     return this.request("/api/inspections");
   },
 
   addInspection(data) {
-    return this.request("/api/inspections", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/inspections",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   materials() {
     return this.request("/api/materials");
   },
 
   addMaterial(data) {
-    return this.request("/api/materials", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/materials",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   productivity() {
     return this.request("/api/productivity");
   },
 
   addProductivity(data) {
-    return this.request("/api/productivity", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/productivity",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   progress() {
     return this.request("/api/progress");
   },
 
   addProgress(data) {
-    return this.request("/api/progress", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/progress",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   },
+
 
   punch() {
     return this.request("/api/punch");
   },
 
   addPunch(data) {
-    return this.request("/api/punch", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+
+    return this.request(
+      "/api/punch",
+      {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
   }
+
 };
+
 
 window.QCAI_API = API;
 
 
-/* =========================
-   MENU
-========================= */
+/* =========================================================
+   UI HELPERS
+========================================================= */
 
-const items = [
+function pageHead(title, description) {
+
+  return `
+    <div class="pagehead">
+
+      <div>
+        <h1>${esc(title)}</h1>
+        <p>${esc(description)}</p>
+      </div>
+
+      <span class="badge info">
+        Y1 FAB · F02
+      </span>
+
+    </div>
+  `;
+}
+
+
+function badgeRow(label, value, type = "ok") {
+
+  return `
+    <div class="row">
+
+      <span>
+        ${esc(label)}
+      </span>
+
+      <span class="badge ${type}">
+        ${esc(value)}
+      </span>
+
+    </div>
+  `;
+}
+
+
+function kpi(label, value, type = "ok") {
+
+  return `
+    <div class="card kpi">
+
+      <small>
+        ${esc(label)}
+      </small>
+
+      <b>
+        ${esc(value)}
+      </b>
+
+      <span class="badge ${type}">
+        LIVE
+      </span>
+
+    </div>
+  `;
+}
+
+
+function table(rows, columns) {
+
+  if (!rows || rows.length === 0) {
+
+    return `
+      <p class="note">
+        등록된 데이터가 없습니다.
+      </p>
+    `;
+  }
+
+
+  return `
+    <div style="overflow:auto">
+
+      <table class="table">
+
+        <tr>
+          ${columns.map(col =>
+            `<th>${esc(col[1])}</th>`
+          ).join("")}
+        </tr>
+
+        ${rows.map(row => `
+
+          <tr>
+
+            ${columns.map(col => `
+
+              <td>
+                ${esc(row[col[0]])}
+              </td>
+
+            `).join("")}
+
+          </tr>
+
+        `).join("")}
+
+      </table>
+
+    </div>
+  `;
+}
+
+
+function projectOptions() {
+
+  const projects =
+    QCAI.cache.projects;
+
+
+  if (!projects.length) {
+
+    return `
+      <option value="">
+        프로젝트 먼저 등록
+      </option>
+    `;
+  }
+
+
+  return projects
+    .map(project => `
+
+      <option value="${project.id}">
+        ${esc(project.name)}
+      </option>
+
+    `)
+    .join("");
+}
+
+
+/* =========================================================
+   FILE HELPERS
+========================================================= */
+
+function fileSize(bytes) {
+
+  const n =
+    Number(bytes || 0);
+
+
+  if (n < 1024) {
+    return `${n} B`;
+  }
+
+  if (n < 1024 * 1024) {
+    return `${(n / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(
+    n /
+    (1024 * 1024)
+  ).toFixed(1)} MB`;
+}
+
+
+function fileInfo(file) {
+
+  if (!file) {
+
+    return `
+      <p class="note">
+        선택된 파일이 없습니다.
+      </p>
+    `;
+  }
+
+
+  return `
+
+    ${badgeRow(
+      "파일명",
+      file.name,
+      "ok"
+    )}
+
+    ${badgeRow(
+      "크기",
+      fileSize(file.size),
+      "info"
+    )}
+
+  `;
+}
+
+
+function imagePreview(file) {
+
+  if (!file) {
+    return "";
+  }
+
+
+  const url =
+    URL.createObjectURL(file);
+
+
+  return `
+    <img
+      src="${url}"
+      style="
+        width:100%;
+        max-height:430px;
+        object-fit:contain;
+        background:#07131f;
+        border:1px solid #29435b;
+        border-radius:12px;
+      "
+    >
+  `;
+}
+
+
+/* =========================================================
+   DATA REFRESH
+========================================================= */
+
+async function refreshData() {
+
+  const results =
+    await Promise.all([
+      API.projects(),
+      API.fieldWelds(),
+      API.wirs(),
+      API.inspections(),
+      API.materials(),
+      API.productivity(),
+      API.progress(),
+      API.punch(),
+      API.dashboard()
+    ]);
+
+
+  QCAI.cache.projects =
+    results[0].data || [];
+
+  QCAI.cache.field =
+    results[1].data || [];
+
+  QCAI.cache.wir =
+    results[2].data || [];
+
+  QCAI.cache.weld =
+    results[3].data || [];
+
+  QCAI.cache.materials =
+    results[4].data || [];
+
+  QCAI.cache.productivity =
+    results[5].data || [];
+
+  QCAI.cache.progress =
+    results[6].data || [];
+
+  QCAI.cache.punch =
+    results[7].data || [];
+
+  QCAI.cache.dashboard =
+    results[8].data || {};
+
+}
+
+
+/* =========================================================
+   MAIN TOP NAVIGATION
+========================================================= */
+
+function createPublicSections() {
+
+  const site =
+    siteEl();
+
+
+  if (!site) {
+    return;
+  }
+
+
+  const hero =
+    site.querySelector(
+      ".portfolio-hero"
+    );
+
+
+  if (hero) {
+    hero.id = "home";
+  }
+
+
+  const system =
+    site.querySelector(
+      ".portfolio-wrap"
+    );
+
+
+  if (system) {
+    system.id = "screens";
+  }
+
+
+  function addSection(
+    id,
+    title,
+    subtitle,
+    html
+  ) {
+
+    if (el(id)) {
+      return;
+    }
+
+
+    const section =
+      document.createElement(
+        "section"
+      );
+
+
+    section.id =
+      id;
+
+    section.className =
+      "portfolio-wrap";
+
+
+    section.innerHTML = `
+
+      <div class="portfolio-title">
+
+        <h3>
+          ${title}
+        </h3>
+
+        <span>
+          ${subtitle}
+        </span>
+
+      </div>
+
+      ${html}
+    `;
+
+
+    if (
+      system &&
+      id !== "contact" &&
+      id !== "support"
+    ) {
+
+      system.before(section);
+
+    } else {
+
+      site.appendChild(section);
+
+    }
+
+  }
+
+
+  addSection(
+    "about",
+    "QCAI 소개",
+    "ABOUT QCAI",
+    `
+      <div class="panel">
+
+        <h2>
+          QCAI Professional
+        </h2>
+
+        <p class="note"
+           style="
+             font-size:15px;
+             line-height:1.9
+           ">
+
+          반도체 건설현장의
+          도면, FIELD WELD,
+          WIR, 용접검사,
+          자재, 공정률,
+          Punch/NCR 및
+          품질보고서를
+          하나의 시스템으로
+          통합 관리합니다.
+
+        </p>
+
+      </div>
+    `
+  );
+
+
+  addSection(
+    "features",
+    "주요기능",
+    "CORE FEATURES",
+    `
+      <div class="screen-grid">
+
+        ${publicFeature(
+          "drawing",
+          "AI",
+          "AI 도면분석",
+          "PDF / DWG / DXF"
+        )}
+
+        ${publicFeature(
+          "field",
+          "FW",
+          "FIELD WELD",
+          "Joint / Spool 관리"
+        )}
+
+        ${publicFeature(
+          "wir",
+          "W",
+          "WIR 자동작성",
+          "검사요청 데이터"
+        )}
+
+        ${publicFeature(
+          "weld",
+          "QC",
+          "용접 AI검사",
+          "사진 기반 검사"
+        )}
+
+        ${publicFeature(
+          "progress",
+          "%",
+          "실시간 공정률",
+          "계획 대비 실적"
+        )}
+
+        ${publicFeature(
+          "report",
+          "R",
+          "보고서",
+          "품질 데이터 집계"
+        )}
+
+      </div>
+    `
+  );
+
+
+  addSection(
+    "ai-quality",
+    "AI 품질검사",
+    "AI INSPECTION",
+    `
+      <div class="grid2">
+
+        <div class="panel">
+
+          <h3>
+            용접검사
+          </h3>
+
+          <p class="note">
+
+            사진 추가 →
+            미리보기 →
+            검사 →
+            판정 →
+            D1 저장
+
+          </p>
+
+          <button
+            class="btn primary"
+            onclick="openProduct('weld')">
+
+            용접검사 시작 →
+
+          </button>
+
+        </div>
+
+
+        <div class="panel">
+
+          ${badgeRow(
+            "비드",
+            "검사",
+            "ok"
+          )}
+
+          ${badgeRow(
+            "언더컷",
+            "검사",
+            "ok"
+          )}
+
+          ${badgeRow(
+            "오버랩",
+            "검사",
+            "ok"
+          )}
+
+          ${badgeRow(
+            "기공 / 크랙",
+            "검사",
+            "ok"
+          )}
+
+        </div>
+
+      </div>
+    `
+  );
+
+
+  addSection(
+    "contact",
+    "도입문의",
+    "CONTACT",
+    `
+      <div class="panel">
+
+        <h3>
+          QCAI 도입문의
+        </h3>
+
+        <a
+          class="btn primary"
+          href="mailto:kdd0916@naver.com?subject=QCAI%20Professional%20도입문의">
+
+          이메일 문의 →
+
+        </a>
+
+      </div>
+    `
+  );
+
+
+  addSection(
+    "support",
+    "고객지원",
+    "SUPPORT",
+    `
+      <div class="panel">
+
+        <h3>
+          QCAI 고객지원
+        </h3>
+
+        <a
+          class="btn ghost"
+          href="mailto:kdd0916@naver.com?subject=QCAI%20고객지원">
+
+          고객지원 →
+
+        </a>
+
+      </div>
+    `
+  );
+
+}
+
+
+function publicFeature(
+  page,
+  number,
+  title,
+  description
+) {
+
+  return `
+
+    <div
+      class="screen-card"
+      onclick="openProduct('${page}')">
+
+      <div class="screen-caption">
+
+        <span class="screen-no">
+          ${number}
+        </span>
+
+        <div>
+
+          <b>
+            ${title}
+          </b>
+
+          <small>
+            ${description}
+          </small>
+
+        </div>
+
+      </div>
+
+    </div>
+  `;
+}
+
+
+function showPublicSite() {
+
+  appEl()
+    ?.classList
+    .add("hidden");
+
+
+  loginEl()
+    ?.classList
+    .add("hidden");
+
+
+  siteEl()
+    ?.classList
+    .remove("hidden");
+
+}
+
+
+function goSection(id) {
+
+  showPublicSite();
+
+  createPublicSections();
+
+
+  if (id === "home") {
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+    return;
+  }
+
+
+  el(id)
+    ?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+}
+
+
+function connectTopNav() {
+
+  const nav =
+    document.querySelectorAll(
+      ".site-nav a"
+    );
+
+
+  const routes = [
+    "home",
+    "about",
+    "features",
+    "ai-quality",
+    "screens",
+    "contact",
+    "support"
+  ];
+
+
+  nav.forEach(
+    (link, index) => {
+
+      const route =
+        routes[index];
+
+
+      if (!route) {
+        return;
+      }
+
+
+      link.href =
+        route === "home"
+          ? "#"
+          : `#${route}`;
+
+
+      link.onclick =
+        event => {
+
+          event.preventDefault();
+
+          goSection(route);
+
+      };
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+window.openLogin =
+function () {
+
+  loginEl()
+    ?.classList
+    .remove("hidden");
+
+};
+
+
+window.closeLogin =
+function () {
+
+  loginEl()
+    ?.classList
+    .add("hidden");
+
+};
+
+
+window.openProduct =
+function (page = "dash") {
+
+  const aliases = {
+
+    dashboard:
+      "dash",
+
+    inventory:
+      "material",
+
+    productivity:
+      "prod",
+
+    photo:
+      "photos"
+
+  };
+
+
+  QCAI.pendingPage =
+    aliases[page] ||
+    page ||
+    "dash";
+
+
+  openLogin();
+
+};
+
+
+window.doLogin =
+async function () {
+
+  const username =
+    el("uid")
+      ?.value
+      .trim() || "";
+
+
+  const password =
+    el("pw")
+      ?.value || "";
+
+
+  if (!username || !password) {
+
+    alert(
+      "아이디와 비밀번호를 입력하세요."
+    );
+
+    return;
+  }
+
+
+  try {
+
+    await API.login(
+      username,
+      password
+    );
+
+
+    loginEl()
+      ?.classList
+      .add("hidden");
+
+
+    siteEl()
+      ?.classList
+      .add("hidden");
+
+
+    appEl()
+      ?.classList
+      .remove("hidden");
+
+
+    await show(
+      QCAI.pendingPage
+    );
+
+
+  } catch (error) {
+
+    alert(
+      error.message ||
+      "로그인 실패"
+    );
+
+  }
+
+};
+
+
+window.logout =
+async function () {
+
+  try {
+
+    await API.logout();
+
+  } catch (error) {
+
+    console.error(error);
+
+  }
+
+
+  showPublicSite();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+};
+
+
+window.goHome =
+function () {
+
+  showPublicSite();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+};
+
+
+/* =========================================================
+   SIDEBAR MENU
+========================================================= */
+
+const menuItems = [
+
   ["dash", "🏠 Dashboard"],
   ["project", "🗂️ 프로젝트"],
   ["drawing", "📐 도면 AI"],
@@ -142,317 +1188,211 @@ const items = [
   ["punch", "⚠️ Punch / NCR"],
   ["report", "🧾 보고서"],
   ["admin", "⚙️ 관리자"]
+
 ];
 
-const menu = document.getElementById("menu");
 
-items.forEach(item => {
-  const btn = document.createElement("button");
+function buildMenu() {
 
-  btn.dataset.id = item[0];
-  btn.textContent = item[1];
-
-  btn.onclick = () => {
-    show(item[0]);
-  };
-
-  menu.appendChild(btn);
-});
+  const menu =
+    el("menu");
 
 
-/* =========================
-   LOGIN / HOME
-========================= */
-
-let pendingPage = "dash";
-
-function openProduct(page) {
-  pendingPage = page || "dash";
-  openLogin();
-}
-
-function openLogin() {
-  login.classList.remove("hidden");
-}
-
-function closeLogin() {
-  login.classList.add("hidden");
-}
-
-function doLogin() {
-
-  if (
-    uid.value === "admin" &&
-    pw.value === "1234"
-  ) {
-
-    login.classList.add("hidden");
-    site.classList.add("hidden");
-    app.classList.remove("hidden");
-
-    show(pendingPage || "dash");
-
-  } else {
-
-    alert("아이디 또는 비밀번호를 확인하세요.");
-
+  if (!menu) {
+    return;
   }
 
+
+  menu.innerHTML =
+    "";
+
+
+  menuItems.forEach(
+    item => {
+
+      const button =
+        document.createElement(
+          "button"
+        );
+
+
+      button.dataset.id =
+        item[0];
+
+      button.textContent =
+        item[1];
+
+
+      button.onclick =
+        () =>
+          show(item[0]);
+
+
+      menu.appendChild(
+        button
+      );
+
+    }
+  );
+
 }
 
-function goHome() {
-  app.classList.add("hidden");
-  login.classList.add("hidden");
-  site.classList.remove("hidden");
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
+/* =========================================================
+   DASHBOARD
+========================================================= */
 
-function logout() {
-  app.classList.add("hidden");
-  site.classList.remove("hidden");
-}
+function dashboardPage() {
+
+  const d =
+    QCAI.cache.dashboard;
 
 
-/* =========================
-   CACHE
-========================= */
-
-const CACHE = {
-  projects: [],
-  field: [],
-  wir: [],
-  weld: [],
-  material: [],
-  prod: [],
-  progress: [],
-  punch: [],
-  dashboard: {}
-};
-
-
-/* =========================
-   UI HELPERS
-========================= */
-
-function h(title, desc) {
   return `
-    <div class="pagehead">
-      <div>
-        <h1>${title}</h1>
-        <p>${desc}</p>
+
+    ${pageHead(
+      "Project Quality Dashboard",
+      "Cloudflare D1 실데이터 기준 현황"
+    )}
+
+
+    <div class="grid4">
+
+      ${kpi(
+        "프로젝트",
+        d.projects || 0
+      )}
+
+      ${kpi(
+        "FIELD WELD",
+        d.field_welds || 0
+      )}
+
+      ${kpi(
+        "WIR",
+        d.wirs || 0
+      )}
+
+      ${kpi(
+        "OPEN PUNCH",
+        d.open_punch || 0,
+        "warn"
+      )}
+
+    </div>
+
+
+    <div
+      class="grid2"
+      style="margin-top:14px">
+
+
+      <div class="panel">
+
+        <h3>
+          프로젝트
+        </h3>
+
+        ${table(
+          QCAI.cache.projects,
+          [
+            ["name", "Project"],
+            ["client", "Client"],
+            ["site", "Site"],
+            ["status", "Status"]
+          ]
+        )}
+
       </div>
-      <span class="badge info">
-        Y1 FAB · F02
-      </span>
+
+
+      <div class="panel">
+
+        <h3>
+          최근 용접검사
+        </h3>
+
+        ${table(
+          QCAI.cache.weld.slice(0, 8),
+          [
+            ["project_name", "Project"],
+            ["joint_no", "Joint"],
+            ["overall", "Result"]
+          ]
+        )}
+
+      </div>
+
     </div>
   `;
 }
 
-function k(label, value, cls = "ok") {
-  return `
-    <div class="card kpi">
-      <small>${label}</small>
-      <b>${value}</b>
-      <span class="badge ${cls}">
-        LIVE
-      </span>
-    </div>
-  `;
-}
 
-function row(label, value, cls) {
-  return `
-    <div class="row">
-      <span>${label}</span>
-      <span class="badge ${cls}">
-        ${value}
-      </span>
-    </div>
-  `;
-}
-
-function e(value) {
-  return String(value ?? "")
-    .replace(
-      /[&<>"']/g,
-      m => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m])
-    );
-}
-
-function tbl(rows, cols) {
-
-  if (!rows || !rows.length) {
-    return `
-      <p class="note">
-        등록된 데이터가 없습니다.
-      </p>
-    `;
-  }
-
-  return `
-    <div style="overflow:auto">
-      <table class="table">
-
-        <tr>
-          ${cols.map(c =>
-            `<th>${c[1]}</th>`
-          ).join("")}
-        </tr>
-
-        ${rows.map(r => `
-          <tr>
-            ${cols.map(c =>
-              `<td>${e(r[c[0]])}</td>`
-            ).join("")}
-          </tr>
-        `).join("")}
-
-      </table>
-    </div>
-  `;
-}
-
-function projectOptions() {
-
-  if (!CACHE.projects.length) {
-
-    return `
-      <option value="">
-        프로젝트 먼저 등록
-      </option>
-    `;
-
-  }
-
-  return CACHE.projects
-    .map(p => `
-      <option value="${p.id}">
-        ${e(p.name)}
-      </option>
-    `)
-    .join("");
-}
-
-function setForm(id, html) {
-
-  const el =
-    document.getElementById(id);
-
-  if (el) {
-    el.innerHTML = html;
-  }
-
-}
-
-
-/* =========================
-   LOAD SERVER DATA
-========================= */
-
-async function refresh() {
-
-  const [
-    projects,
-    field,
-    wir,
-    weld,
-    material,
-    prod,
-    progress,
-    punch,
-    dashboard
-  ] = await Promise.all([
-    API.projects(),
-    API.fieldWelds(),
-    API.wirs(),
-    API.inspections(),
-    API.materials(),
-    API.productivity(),
-    API.progress(),
-    API.punch(),
-    API.dashboard()
-  ]);
-
-  CACHE.projects =
-    projects.data || [];
-
-  CACHE.field =
-    field.data || [];
-
-  CACHE.wir =
-    wir.data || [];
-
-  CACHE.weld =
-    weld.data || [];
-
-  CACHE.material =
-    material.data || [];
-
-  CACHE.prod =
-    prod.data || [];
-
-  CACHE.progress =
-    progress.data || [];
-
-  CACHE.punch =
-    punch.data || [];
-
-  CACHE.dashboard =
-    dashboard.data || {};
-}
-
-
-/* =========================
+/* =========================================================
    PROJECT
-========================= */
+========================================================= */
 
 function projectPage() {
 
-  return (
-    h(
+  return `
+
+    ${pageHead(
       "프로젝트 관리",
-      "프로젝트 정보를 Cloudflare D1에 실제 저장합니다."
-    ) +
+      "프로젝트 기준정보를 D1에 저장합니다."
+    )}
 
-    `
+
     <div class="panel">
-
-      <h3>프로젝트 등록</h3>
 
       <div class="grid4">
 
         <div class="field">
-          <label>프로젝트명</label>
+
+          <label>
+            프로젝트명
+          </label>
+
           <input id="pjName">
+
         </div>
 
+
         <div class="field">
-          <label>고객사</label>
+
+          <label>
+            고객사
+          </label>
+
           <input id="pjClient">
+
         </div>
 
+
         <div class="field">
-          <label>현장</label>
+
+          <label>
+            현장
+          </label>
+
           <input id="pjSite">
+
         </div>
 
+
         <div class="field">
-          <label>상태</label>
-          <input id="pjStatus"
-                 value="진행중">
+
+          <label>
+            상태
+          </label>
+
+          <input
+            id="pjStatus"
+            value="진행중">
+
         </div>
 
       </div>
+
 
       <button
         class="btn primary"
@@ -464,102 +1404,288 @@ function projectPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="pjTable">
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.projects,
+        [
+          ["name", "Project"],
+          ["client", "Client"],
+          ["site", "Site"],
+          ["status", "Status"],
+          ["created_at", "등록"]
+        ]
+      )}
+
     </div>
-    `
-  );
+  `;
 }
 
-async function saveProject() {
 
-  if (!pjName.value.trim()) {
+window.saveProject =
+async function () {
 
-    alert("프로젝트명을 입력하세요.");
+  const name =
+    el("pjName")
+      ?.value
+      .trim();
+
+
+  if (!name) {
+
+    alert(
+      "프로젝트명을 입력하세요."
+    );
+
     return;
-
   }
 
+
   await API.addProject({
-    name: pjName.value,
-    client: pjClient.value,
-    site: pjSite.value,
-    status: pjStatus.value
+
+    name,
+
+    client:
+      el("pjClient")
+        ?.value || "",
+
+    site:
+      el("pjSite")
+        ?.value || "",
+
+    status:
+      el("pjStatus")
+        ?.value || "진행중"
+
   });
 
+
   await show("project");
-}
+
+};
 
 
-/* =========================
-   FIELD WELD
-========================= */
+/* =========================================================
+   DRAWING
+========================================================= */
 
-function fieldPage() {
+function drawingPage() {
 
-  return (
-    h(
-      "FIELD WELD",
-      "Joint · Spool · Welder 데이터를 D1에 저장합니다."
-    ) +
+  return `
 
-    `
+    ${pageHead(
+      "도면 AI",
+      "PDF / DWG / DXF 파일을 선택합니다."
+    )}
+
+
     <div class="panel">
 
       <div class="grid4">
 
         <div class="field">
-          <label>프로젝트</label>
 
-          <select id="fwProject">
+          <label>
+            프로젝트
+          </label>
+
+          <select id="drProject">
             ${projectOptions()}
           </select>
+
         </div>
 
-        <div class="field">
-          <label>Line No.</label>
-          <input id="fwLine">
-        </div>
 
         <div class="field">
-          <label>Spool No.</label>
-          <input id="fwSpool">
+
+          <label>
+            Drawing No.
+          </label>
+
+          <input id="drNo">
+
         </div>
 
-        <div class="field">
-          <label>Joint No.</label>
-          <input id="fwJoint">
-        </div>
 
         <div class="field">
-          <label>Size</label>
-          <input id="fwSize">
+
+          <label>
+            REV
+          </label>
+
+          <input id="drRev">
+
         </div>
 
-        <div class="field">
-          <label>Welder No.</label>
-          <input id="fwWelder">
-        </div>
 
         <div class="field">
-          <label>Welding Date</label>
+
+          <label>
+            도면 파일
+          </label>
+
           <input
-            id="fwDate"
-            type="date">
-        </div>
+            type="file"
+            id="drFile"
+            accept=".pdf,.dwg,.dxf,.xlsx,.xls,image/*"
+            onchange="previewDrawing(this)">
 
-        <div class="field">
-          <label>Status</label>
-
-          <select id="fwStatus">
-            <option>대기</option>
-            <option>완료</option>
-            <option>검사중</option>
-          </select>
         </div>
 
       </div>
+
+    </div>
+
+
+    <div class="panel">
+
+      <h3>
+        선택 파일
+      </h3>
+
+      <div id="drawingPreview">
+
+        <p class="note">
+          도면 파일을 선택하세요.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="panel">
+
+      ${badgeRow(
+        "파일선택",
+        "사용 가능",
+        "ok"
+      )}
+
+      ${badgeRow(
+        "AI 도면분석",
+        "연결 예정",
+        "warn"
+      )}
+
+      ${badgeRow(
+        "원본 영구저장",
+        "R2 활성화 후",
+        "info"
+      )}
+
+    </div>
+  `;
+}
+
+
+window.previewDrawing =
+function (input) {
+
+  const file =
+    input.files?.[0];
+
+
+  QCAI.files.drawing =
+    file || null;
+
+
+  const box =
+    el("drawingPreview");
+
+
+  if (!box) {
+    return;
+  }
+
+
+  box.innerHTML =
+    fileInfo(file);
+
+
+  if (
+    file &&
+    file.type.startsWith("image/")
+  ) {
+
+    box.innerHTML +=
+      imagePreview(file);
+
+  }
+
+};
+
+
+/* =========================================================
+   FIELD WELD
+========================================================= */
+
+function fieldPage() {
+
+  return `
+
+    ${pageHead(
+      "FIELD WELD",
+      "Joint / Spool / Welder 관리"
+    )}
+
+
+    <div class="panel">
+
+      <div class="grid4">
+
+        ${projectSelect("fwProject")}
+
+        ${inputField(
+          "Line No.",
+          "fwLine"
+        )}
+
+        ${inputField(
+          "Spool No.",
+          "fwSpool"
+        )}
+
+        ${inputField(
+          "Joint No.",
+          "fwJoint"
+        )}
+
+        ${inputField(
+          "Size",
+          "fwSize"
+        )}
+
+        ${inputField(
+          "Welder No.",
+          "fwWelder"
+        )}
+
+        ${dateField(
+          "Welding Date",
+          "fwDate"
+        )}
+
+
+        <div class="field">
+
+          <label>
+            Status
+          </label>
+
+          <select id="fwStatus">
+
+            <option>대기</option>
+            <option>검사중</option>
+            <option>완료</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
 
       <button
         class="btn primary"
@@ -571,120 +1697,156 @@ function fieldPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="fwTable">
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.field,
+        [
+          ["project_name", "Project"],
+          ["line_no", "Line"],
+          ["spool_no", "Spool"],
+          ["joint_no", "Joint"],
+          ["size", "Size"],
+          ["welder_no", "Welder"],
+          ["status", "Status"]
+        ]
+      )}
+
     </div>
-    `
-  );
+  `;
 }
 
-async function saveField() {
 
-  if (!fwJoint.value.trim()) {
+window.saveField =
+async function () {
 
-    alert("Joint No.를 입력하세요.");
+  const joint =
+    el("fwJoint")
+      ?.value
+      .trim();
+
+
+  if (!joint) {
+
+    alert(
+      "Joint No.를 입력하세요."
+    );
+
     return;
-
   }
+
 
   await API.addFieldWeld({
 
     project_id:
-      fwProject.value || null,
+      el("fwProject")
+        ?.value || null,
 
     line_no:
-      fwLine.value,
+      el("fwLine")
+        ?.value || "",
 
     spool_no:
-      fwSpool.value,
+      el("fwSpool")
+        ?.value || "",
 
     joint_no:
-      fwJoint.value,
+      joint,
 
     size:
-      fwSize.value,
+      el("fwSize")
+        ?.value || "",
 
     welder_no:
-      fwWelder.value,
+      el("fwWelder")
+        ?.value || "",
 
     weld_date:
-      fwDate.value,
+      el("fwDate")
+        ?.value || "",
 
     status:
-      fwStatus.value
+      el("fwStatus")
+        ?.value || "대기"
+
   });
 
+
   await show("field");
-}
+
+};
 
 
-/* =========================
+/* =========================================================
    WIR
-========================= */
+========================================================= */
 
 function wirPage() {
 
-  return (
-    h(
-      "WIR 자동작성",
-      "WIR 데이터를 D1에 실제 저장합니다."
-    ) +
+  return `
 
-    `
+    ${pageHead(
+      "WIR 자동작성",
+      "WIR 데이터를 D1에 저장합니다."
+    )}
+
+
     <div class="panel">
 
       <div class="grid4">
 
-        <div class="field">
-          <label>프로젝트</label>
+        ${projectSelect("wrProject")}
 
-          <select id="wrProject">
-            ${projectOptions()}
-          </select>
-        </div>
+        ${inputField(
+          "WIR No.",
+          "wrNo"
+        )}
 
-        <div class="field">
-          <label>WIR No.</label>
-          <input id="wrNo">
-        </div>
+        ${inputField(
+          "Line No.",
+          "wrLine"
+        )}
 
-        <div class="field">
-          <label>Line No.</label>
-          <input id="wrLine">
-        </div>
+        ${inputField(
+          "Spool No.",
+          "wrSpool"
+        )}
 
-        <div class="field">
-          <label>Spool No.</label>
-          <input id="wrSpool">
-        </div>
+        ${inputField(
+          "Joint No.",
+          "wrJoint"
+        )}
 
-        <div class="field">
-          <label>Joint No.</label>
-          <input id="wrJoint">
-        </div>
+        ${inputField(
+          "Welder No.",
+          "wrWelder"
+        )}
 
-        <div class="field">
-          <label>Welder No.</label>
-          <input id="wrWelder">
-        </div>
+        ${inputField(
+          "RT Result",
+          "wrRt"
+        )}
 
-        <div class="field">
-          <label>RT Result</label>
-          <input id="wrRt">
-        </div>
 
         <div class="field">
-          <label>Status</label>
+
+          <label>
+            Status
+          </label>
 
           <select id="wrStatus">
+
             <option>작성중</option>
             <option>검토중</option>
             <option>승인</option>
+
           </select>
+
         </div>
 
       </div>
+
 
       <button
         class="btn primary"
@@ -696,110 +1858,528 @@ function wirPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="wrTable">
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.wir,
+        [
+          ["project_name", "Project"],
+          ["wir_no", "WIR"],
+          ["line_no", "Line"],
+          ["spool_no", "Spool"],
+          ["joint_no", "Joint"],
+          ["welder_no", "Welder"],
+          ["rt_result", "RT"],
+          ["status", "Status"]
+        ]
+      )}
+
     </div>
-    `
-  );
+  `;
 }
 
-async function saveWir() {
+
+window.saveWir =
+async function () {
 
   await API.addWir({
 
     project_id:
-      wrProject.value || null,
+      el("wrProject")
+        ?.value || null,
 
     wir_no:
-      wrNo.value,
+      el("wrNo")
+        ?.value || "",
 
     line_no:
-      wrLine.value,
+      el("wrLine")
+        ?.value || "",
 
     spool_no:
-      wrSpool.value,
+      el("wrSpool")
+        ?.value || "",
 
     joint_no:
-      wrJoint.value,
+      el("wrJoint")
+        ?.value || "",
 
     welder_no:
-      wrWelder.value,
+      el("wrWelder")
+        ?.value || "",
 
     rt_result:
-      wrRt.value,
+      el("wrRt")
+        ?.value || "",
 
     status:
-      wrStatus.value
+      el("wrStatus")
+        ?.value || "작성중"
 
   });
 
+
   await show("wir");
+
+};
+
+
+/* =========================================================
+   WELD INSPECTION
+========================================================= */
+
+function weldPage() {
+
+  return `
+
+    ${pageHead(
+      "용접검사 AI",
+      "사진 → 미리보기 → 검사 → D1 저장"
+    )}
+
+
+    <div class="grid2">
+
+
+      <div class="panel">
+
+        <h3>
+          ① 검사사진
+        </h3>
+
+        ${projectSelect(
+          "wiProject"
+        )}
+
+        ${inputField(
+          "Joint No.",
+          "wiJoint"
+        )}
+
+
+        <div class="field">
+
+          <label>
+            검사사진
+          </label>
+
+          <input
+            type="file"
+            id="wiPhoto"
+            accept="image/*"
+            onchange="previewWeld(this)">
+
+        </div>
+
+
+        <div id="weldPreview">
+
+          <p class="note">
+            사진을 선택하세요.
+          </p>
+
+        </div>
+
+
+        <button
+          class="btn primary"
+          style="
+            width:100%;
+            margin-top:12px
+          "
+          onclick="runInspection()">
+
+          검사 실행
+
+        </button>
+
+      </div>
+
+
+      <div class="panel">
+
+        <h3>
+          검사결과 저장
+        </h3>
+
+
+        <div class="field">
+
+          <label>
+            종합판정
+          </label>
+
+          <select id="wiOverall">
+
+            <option>확인 필요</option>
+            <option>OK</option>
+            <option>WARNING</option>
+            <option>NG</option>
+
+          </select>
+
+        </div>
+
+
+        ${inputField(
+          "불량 원인",
+          "wiCause"
+        )}
+
+        ${inputField(
+          "조치사항",
+          "wiAction"
+        )}
+
+
+        <button
+          class="btn primary"
+          onclick="saveInspection()">
+
+          검사결과 저장
+
+        </button>
+
+
+        <div style="margin-top:15px">
+
+          ${badgeRow(
+            "사진 미리보기",
+            "활성",
+            "ok"
+          )}
+
+          ${badgeRow(
+            "D1 결과저장",
+            "활성",
+            "ok"
+          )}
+
+          ${badgeRow(
+            "AI Vision",
+            "연결 예정",
+            "warn"
+          )}
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div id="inspectionResult">
+    </div>
+
+
+    <div class="panel">
+
+      <h3>
+        검사 이력
+      </h3>
+
+      ${table(
+        QCAI.cache.weld,
+        [
+          ["project_name", "Project"],
+          ["joint_no", "Joint"],
+          ["overall", "Result"],
+          ["created_at", "Date"]
+        ]
+      )}
+
+    </div>
+  `;
 }
 
 
-/* =========================
+window.previewWeld =
+function (input) {
+
+  const file =
+    input.files?.[0];
+
+
+  QCAI.files.weld =
+    file || null;
+
+
+  const box =
+    el("weldPreview");
+
+
+  if (!box) {
+    return;
+  }
+
+
+  if (!file) {
+
+    box.innerHTML =
+      "사진을 선택하세요.";
+
+    return;
+  }
+
+
+  box.innerHTML =
+
+    imagePreview(file)
+
+    +
+
+    `<p class="note">
+       ${esc(file.name)}
+       ·
+       ${fileSize(file.size)}
+     </p>`;
+
+};
+
+
+window.runInspection =
+function () {
+
+  if (!QCAI.files.weld) {
+
+    alert(
+      "사진을 먼저 선택하세요."
+    );
+
+    return;
+  }
+
+
+  el("inspectionResult")
+    .innerHTML = `
+
+      <div class="panel">
+
+        <h3>
+          ②~⑥ 검사 결과
+        </h3>
+
+
+        <div class="grid2">
+
+          <div>
+
+            ${badgeRow(
+              "비드 형상",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "언더컷",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "오버랩",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "기공",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "크랙",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "변색",
+              "확인 필요",
+              "warn"
+            )}
+
+            ${badgeRow(
+              "스패터",
+              "확인 필요",
+              "warn"
+            )}
+
+          </div>
+
+
+          <div>
+
+            ${badgeRow(
+              "용입",
+              "사진 확인 불가",
+              "info"
+            )}
+
+            ${badgeRow(
+              "Root Gap",
+              "현장 확인 필요",
+              "info"
+            )}
+
+            ${badgeRow(
+              "Misalignment",
+              "현장 확인 필요",
+              "info"
+            )}
+
+
+            <h4>
+              종합판정
+            </h4>
+
+            <span class="badge warn">
+              현장 확인 필요
+            </span>
+
+
+            <h4>
+              조치사항
+            </h4>
+
+            <p class="note">
+
+              육안 확인 →
+              치수 측정 →
+              기준 대조 →
+              필요 시 보수 →
+              재검사
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+    `;
+
+};
+
+
+window.saveInspection =
+async function () {
+
+  const joint =
+    el("wiJoint")
+      ?.value
+      .trim();
+
+
+  if (!joint) {
+
+    alert(
+      "Joint No.를 입력하세요."
+    );
+
+    return;
+  }
+
+
+  await API.addInspection({
+
+    project_id:
+      el("wiProject")
+        ?.value || null,
+
+    joint_no:
+      joint,
+
+    file_key:
+      QCAI.files.weld
+        ?.name || "",
+
+    overall:
+      el("wiOverall")
+        ?.value ||
+      "확인 필요",
+
+    cause:
+      el("wiCause")
+        ?.value || "",
+
+    action:
+      el("wiAction")
+        ?.value || "",
+
+    quality_score:
+      0
+
+  });
+
+
+  alert(
+    "검사결과가 저장되었습니다."
+  );
+
+
+  await show("weld");
+
+};
+
+
+/* =========================================================
    MATERIAL
-========================= */
+========================================================= */
 
 function materialPage() {
 
-  return (
-    h(
-      "자재관리",
-      "자재 데이터를 D1에 실제 저장합니다."
-    ) +
+  return `
 
-    `
+    ${pageHead(
+      "자재관리",
+      "Material Traceability"
+    )}
+
+
     <div class="panel">
 
       <div class="grid4">
 
-        <div class="field">
-          <label>프로젝트</label>
+        ${projectSelect(
+          "mtProject"
+        )}
 
-          <select id="mtProject">
-            ${projectOptions()}
-          </select>
-        </div>
+        ${inputField(
+          "품목",
+          "mtItem"
+        )}
 
-        <div class="field">
-          <label>품목</label>
-          <input id="mtItem">
-        </div>
+        ${inputField(
+          "부재번호",
+          "mtNo"
+        )}
 
-        <div class="field">
-          <label>부재번호</label>
-          <input id="mtNo">
-        </div>
+        ${inputField(
+          "규격",
+          "mtSpec"
+        )}
 
-        <div class="field">
-          <label>규격</label>
-          <input id="mtSpec">
-        </div>
+        ${numberField(
+          "수량",
+          "mtQty"
+        )}
 
-        <div class="field">
-          <label>수량</label>
-          <input
-            id="mtQty"
-            type="number">
-        </div>
+        ${inputField(
+          "상태",
+          "mtStatus",
+          "입고"
+        )}
 
-        <div class="field">
-          <label>상태</label>
-          <input
-            id="mtStatus"
-            value="입고">
-        </div>
-
-        <div class="field">
-          <label>입고일</label>
-          <input
-            id="mtDate"
-            type="date">
-        </div>
+        ${dateField(
+          "입고일",
+          "mtDate"
+        )}
 
       </div>
+
 
       <button
         class="btn primary"
@@ -811,103 +2391,117 @@ function materialPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="mtTable">
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.materials,
+        [
+          ["item_name", "Item"],
+          ["item_no", "No."],
+          ["specification", "Spec"],
+          ["quantity", "Qty"],
+          ["status", "Status"],
+          ["received_date", "Date"]
+        ]
+      )}
+
     </div>
-    `
-  );
+  `;
 }
 
-async function saveMaterial() {
+
+window.saveMaterial =
+async function () {
 
   await API.addMaterial({
 
     project_id:
-      mtProject.value || null,
+      el("mtProject")
+        ?.value || null,
 
     item_name:
-      mtItem.value,
+      el("mtItem")
+        ?.value || "",
 
     item_no:
-      mtNo.value,
+      el("mtNo")
+        ?.value || "",
 
     specification:
-      mtSpec.value,
+      el("mtSpec")
+        ?.value || "",
 
     quantity:
-      Number(mtQty.value || 0),
+      Number(
+        el("mtQty")
+          ?.value || 0
+      ),
 
     status:
-      mtStatus.value,
+      el("mtStatus")
+        ?.value || "",
 
     received_date:
-      mtDate.value
+      el("mtDate")
+        ?.value || ""
+
   });
 
+
   await show("material");
-}
+
+};
 
 
-/* =========================
+/* =========================================================
    PRODUCTIVITY
-========================= */
+========================================================= */
 
-function prodPage() {
+function productivityPage() {
 
-  return (
-    h(
+  return `
+
+    ${pageHead(
       "생산성관리",
-      "인원 · 실적 · 생산성 데이터를 D1에 저장합니다."
-    ) +
+      "인원 대비 시공 실적"
+    )}
 
-    `
+
     <div class="panel">
 
       <div class="grid4">
 
-        <div class="field">
-          <label>프로젝트</label>
+        ${projectSelect(
+          "pdProject"
+        )}
 
-          <select id="pdProject">
-            ${projectOptions()}
-          </select>
-        </div>
+        ${dateField(
+          "작업일",
+          "pdDate"
+        )}
 
-        <div class="field">
-          <label>작업일</label>
+        ${numberField(
+          "인원",
+          "pdMan"
+        )}
 
-          <input
-            id="pdDate"
-            type="date">
-        </div>
+        ${numberField(
+          "실적",
+          "pdQty"
+        )}
 
-        <div class="field">
-          <label>인원</label>
-
-          <input
-            id="pdMan"
-            type="number">
-        </div>
-
-        <div class="field">
-          <label>실적</label>
-
-          <input
-            id="pdQty"
-            type="number">
-        </div>
-
-        <div class="field">
-          <label>비고</label>
-          <input id="pdRemark">
-        </div>
+        ${inputField(
+          "비고",
+          "pdRemark"
+        )}
 
       </div>
 
+
       <button
         class="btn primary"
-        onclick="saveProd()">
+        onclick="saveProductivity()">
 
         생산성 저장
 
@@ -915,93 +2509,106 @@ function prodPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="pdTable">
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.productivity,
+        [
+          ["work_date", "Date"],
+          ["manpower", "Manpower"],
+          ["work_qty", "Qty"],
+          ["productivity", "Productivity"],
+          ["remark", "Remark"]
+        ]
+      )}
+
     </div>
-    `
-  );
+  `;
 }
 
-async function saveProd() {
+
+window.saveProductivity =
+async function () {
 
   await API.addProductivity({
 
     project_id:
-      pdProject.value || null,
+      el("pdProject")
+        ?.value || null,
 
     work_date:
-      pdDate.value,
+      el("pdDate")
+        ?.value || "",
 
     manpower:
-      Number(pdMan.value || 0),
+      Number(
+        el("pdMan")
+          ?.value || 0
+      ),
 
     work_qty:
-      Number(pdQty.value || 0),
+      Number(
+        el("pdQty")
+          ?.value || 0
+      ),
 
     remark:
-      pdRemark.value
+      el("pdRemark")
+        ?.value || ""
+
   });
 
+
   await show("prod");
-}
+
+};
 
 
-/* =========================
+/* =========================================================
    PROGRESS
-========================= */
+========================================================= */
 
 function progressPage() {
 
-  return (
-    h(
-      "공정률",
-      "계획 대비 실적 데이터를 D1에 저장합니다."
-    ) +
+  return `
 
-    `
+    ${pageHead(
+      "공정률",
+      "계획 대비 실적"
+    )}
+
+
     <div class="panel">
 
       <div class="grid4">
 
-        <div class="field">
-          <label>프로젝트</label>
+        ${projectSelect(
+          "pgProject"
+        )}
 
-          <select id="pgProject">
-            ${projectOptions()}
-          </select>
-        </div>
+        ${inputField(
+          "공종",
+          "pgItem"
+        )}
 
-        <div class="field">
-          <label>공종</label>
-          <input id="pgItem">
-        </div>
+        ${numberField(
+          "계획 %",
+          "pgPlan"
+        )}
 
-        <div class="field">
-          <label>계획 %</label>
+        ${numberField(
+          "실적 %",
+          "pgActual"
+        )}
 
-          <input
-            id="pgPlan"
-            type="number">
-        </div>
-
-        <div class="field">
-          <label>실적 %</label>
-
-          <input
-            id="pgActual"
-            type="number">
-        </div>
-
-        <div class="field">
-          <label>기준일</label>
-
-          <input
-            id="pgDate"
-            type="date">
-        </div>
+        ${dateField(
+          "기준일",
+          "pgDate"
+        )}
 
       </div>
+
 
       <button
         class="btn primary"
@@ -1013,568 +2620,317 @@ function progressPage() {
 
     </div>
 
-    <div
-      class="panel"
-      id="pgTable">
-    </div>
-    `
-  );
-}
 
-async function saveProgress() {
-
-  await API.addProgress({
-
-    project_id:
-      pgProject.value || null,
-
-    category:
-      pgItem.value,
-
-    planned:
-      Number(pgPlan.value || 0),
-
-    actual:
-      Number(pgActual.value || 0),
-
-    record_date:
-      pgDate.value
-  });
-
-  await show("progress");
-}
-
-
-/* =========================
-   PUNCH / NCR
-========================= */
-
-function punchPage() {
-
-  return (
-    h(
-      "Punch / NCR",
-      "부적합 데이터를 D1에 저장합니다."
-    ) +
-
-    `
     <div class="panel">
 
-      <div class="grid4">
-
-        <div class="field">
-          <label>프로젝트</label>
-
-          <select id="pnProject">
-            ${projectOptions()}
-          </select>
-        </div>
-
-        <div class="field">
-          <label>번호</label>
-          <input id="pnNo">
-        </div>
-
-        <div class="field">
-          <label>구분</label>
-
-          <select id="pnType">
-            <option>Punch</option>
-            <option>NCR</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>상태</label>
-
-          <select id="pnStatus">
-            <option>OPEN</option>
-            <option>ACTION</option>
-            <option>CLOSE</option>
-          </select>
-        </div>
-
-        <div
-          class="field"
-          style="grid-column:span 3">
-
-          <label>내용</label>
-          <input id="pnDesc">
-        </div>
-
-        <div class="field">
-          <label>담당자</label>
-          <input id="pnOwner">
-        </div>
-
-      </div>
-
-      <button
-        class="btn primary"
-        onclick="savePunch()">
-
-        Punch/NCR 저장
-
-      </button>
-
-    </div>
-
-    <div
-      class="panel"
-      id="pnTable">
-    </div>
-    `
-  );
-}
-
-async function savePunch() {
-
-  await API.addPunch({
-
-    project_id:
-      pnProject.value || null,
-
-    type:
-      pnType.value,
-
-    item_no:
-      pnNo.value,
-
-    description:
-      pnDesc.value,
-
-    owner:
-      pnOwner.value,
-
-    status:
-      pnStatus.value
-  });
-
-  await show("punch");
-}
-
-
-/* =========================
-   WELD INSPECTION
-========================= */
-
-function weldPage() {
-
-  return (
-    h(
-      "용접검사 AI",
-      "현재는 AI API 연결 전이며 검사 결과는 D1에 저장됩니다."
-    ) +
-
-    `
-    <div class="grid2">
-
-      <div class="panel">
-
-        <h3>검사정보</h3>
-
-        <div class="field">
-          <label>프로젝트</label>
-
-          <select id="wiProject">
-            ${projectOptions()}
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Joint No.</label>
-          <input id="wiJoint">
-        </div>
-
-        <div class="field">
-          <label>종합판정</label>
-
-          <select id="wiOverall">
-            <option>확인 필요</option>
-            <option>OK</option>
-            <option>WARNING</option>
-            <option>NG</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>원인</label>
-          <input id="wiCause">
-        </div>
-
-        <div class="field">
-          <label>조치</label>
-          <input id="wiAction">
-        </div>
-
-        <button
-          class="btn primary"
-          onclick="saveInspection()">
-
-          검사결과 저장
-
-        </button>
-
-      </div>
-
-      <div class="panel">
-
-        <h3>엔진 상태</h3>
-
-        ${row(
-          "AI Vision",
-          "연결 예정",
-          "warn"
-        )}
-
-        ${row(
-          "D1 DB",
-          "연결",
-          "ok"
-        )}
-
-        ${row(
-          "R2 파일저장",
-          "보류",
-          "info"
-        )}
-
-      </div>
-
-    </div>
-
-    <div
-      class="panel"
-      id="wiTable">
-    </div>
-    `
-  );
-}
-
-async function saveInspection() {
-
-  await API.addInspection({
-
-    project_id:
-      wiProject.value || null,
-
-    joint_no:
-      wiJoint.value,
-
-    overall:
-      wiOverall.value,
-
-    cause:
-      wiCause.value,
-
-    action:
-      wiAction.value,
-
-    quality_score:
-      0
-  });
-
-  await show("weld");
-}
-
-
-/* =========================
-   DRAWING / PHOTO
-========================= */
-
-function drawingPage() {
-
-  return (
-    h(
-      "도면 AI",
-      "R2 활성화 후 실제 도면 파일 저장 및 AI 분석을 연결합니다."
-    ) +
-
-    `
-    <div class="panel">
-
-      ${row(
-        "도면 메타데이터",
-        "준비",
-        "ok"
-      )}
-
-      ${row(
-        "R2 파일 저장",
-        "미활성화",
-        "warn"
-      )}
-
-      ${row(
-        "AI 도면 분석",
-        "API 연결 예정",
-        "info"
-      )}
-
-    </div>
-    `
-  );
-}
-
-function photosPage() {
-
-  return (
-    h(
-      "사진대지",
-      "R2 활성화 후 실제 사진 저장을 연결합니다."
-    ) +
-
-    `
-    <div class="panel">
-
-      ${row(
-        "사진대지 UI",
-        "준비",
-        "ok"
-      )}
-
-      ${row(
-        "R2 사진 저장",
-        "미활성화",
-        "warn"
-      )}
-
-    </div>
-    `
-  );
-}
-
-
-/* =========================
-   REPORT
-========================= */
-
-function reportPage() {
-
-  return (
-    h(
-      "보고서",
-      "D1에 저장된 품질 데이터를 통합 집계합니다."
-    ) +
-
-    `
-    <div class="grid4">
-
-      ${k(
-        "프로젝트",
-        CACHE.dashboard.projects || 0
-      )}
-
-      ${k(
-        "FIELD WELD",
-        CACHE.dashboard.field_welds || 0
-      )}
-
-      ${k(
-        "WIR",
-        CACHE.dashboard.wirs || 0
-      )}
-
-      ${k(
-        "OPEN PUNCH",
-        CACHE.dashboard.open_punch || 0,
-        "warn"
-      )}
-
-    </div>
-    `
-  );
-}
-
-
-/* =========================
-   ADMIN
-========================= */
-
-function adminPage() {
-
-  return (
-    h(
-      "관리자",
-      "QCAI 엔진 연결 상태"
-    ) +
-
-    `
-    <div class="grid2">
-
-      <div class="panel">
-
-        <h3>시스템</h3>
-
-        ${row(
-          "Web UI",
-          "정상",
-          "ok"
-        )}
-
-        ${row(
-          "Worker API",
-          "연결",
-          "ok"
-        )}
-
-        ${row(
-          "D1 DB",
-          "연결",
-          "ok"
-        )}
-
-        ${row(
-          "R2",
-          "보류",
-          "warn"
-        )}
-
-      </div>
-
-      <div class="panel">
-
-        <h3>환경</h3>
-
-        ${row(
-          "Domain",
-          "qcaii.store",
-          "info"
-        )}
-
-        ${row(
-          "Engine",
-          "QCAI v1.2",
-          "ok"
-        )}
-
-      </div>
-
-    </div>
-    `
-  );
-}
-
-
-/* =========================
-   TABLE RENDER
-========================= */
-
-function renderTables(id) {
-
-  if (id === "project") {
-
-    setForm(
-      "pjTable",
-      tbl(
-        CACHE.projects,
-        [
-          ["name", "Project"],
-          ["client", "Client"],
-          ["site", "Site"],
-          ["status", "Status"],
-          ["created_at", "등록"]
-        ]
-      )
-    );
-  }
-
-  if (id === "field") {
-
-    setForm(
-      "fwTable",
-      tbl(
-        CACHE.field,
-        [
-          ["project_name", "Project"],
-          ["line_no", "Line"],
-          ["spool_no", "Spool"],
-          ["joint_no", "Joint"],
-          ["size", "Size"],
-          ["welder_no", "Welder"],
-          ["status", "Status"]
-        ]
-      )
-    );
-  }
-
-  if (id === "wir") {
-
-    setForm(
-      "wrTable",
-      tbl(
-        CACHE.wir,
-        [
-          ["project_name", "Project"],
-          ["wir_no", "WIR"],
-          ["line_no", "Line"],
-          ["spool_no", "Spool"],
-          ["joint_no", "Joint"],
-          ["welder_no", "Welder"],
-          ["rt_result", "RT"],
-          ["status", "Status"]
-        ]
-      )
-    );
-  }
-
-  if (id === "material") {
-
-    setForm(
-      "mtTable",
-      tbl(
-        CACHE.material,
-        [
-          ["item_name", "Item"],
-          ["item_no", "No."],
-          ["specification", "Spec"],
-          ["quantity", "Qty"],
-          ["status", "Status"],
-          ["received_date", "Date"]
-        ]
-      )
-    );
-  }
-
-  if (id === "prod") {
-
-    setForm(
-      "pdTable",
-      tbl(
-        CACHE.prod,
-        [
-          ["work_date", "Date"],
-          ["manpower", "Manpower"],
-          ["work_qty", "Qty"],
-          ["productivity", "Productivity"],
-          ["remark", "Remark"]
-        ]
-      )
-    );
-  }
-
-  if (id === "progress") {
-
-    setForm(
-      "pgTable",
-      tbl(
-        CACHE.progress,
+      ${table(
+        QCAI.cache.progress,
         [
           ["category", "Work"],
           ["planned", "Plan %"],
           ["actual", "Actual %"],
           ["record_date", "Date"]
         ]
-      )
+      )}
+
+    </div>
+  `;
+}
+
+
+window.saveProgress =
+async function () {
+
+  await API.addProgress({
+
+    project_id:
+      el("pgProject")
+        ?.value || null,
+
+    category:
+      el("pgItem")
+        ?.value || "",
+
+    planned:
+      Number(
+        el("pgPlan")
+          ?.value || 0
+      ),
+
+    actual:
+      Number(
+        el("pgActual")
+          ?.value || 0
+      ),
+
+    record_date:
+      el("pgDate")
+        ?.value || ""
+
+  });
+
+
+  await show("progress");
+
+};
+
+
+/* =========================================================
+   PHOTO SHEET
+========================================================= */
+
+function photosPage() {
+
+  return `
+
+    ${pageHead(
+      "사진대지",
+      "현장사진 다중 선택 및 미리보기"
+    )}
+
+
+    <div class="panel">
+
+      <div class="grid4">
+
+        ${projectSelect(
+          "phProject"
+        )}
+
+        ${inputField(
+          "구분",
+          "phCategory"
+        )}
+
+        ${inputField(
+          "설명",
+          "phCaption"
+        )}
+
+
+        <div class="field">
+
+          <label>
+            사진 추가
+          </label>
+
+          <input
+            type="file"
+            id="phFiles"
+            accept="image/*"
+            multiple
+            onchange="previewPhotos(this)">
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="panel">
+
+      <h3>
+        사진 미리보기
+      </h3>
+
+      <div id="photoPreview">
+
+        <p class="note">
+          사진을 선택하세요.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="panel">
+
+      ${badgeRow(
+        "다중 사진 선택",
+        "활성",
+        "ok"
+      )}
+
+      ${badgeRow(
+        "서버 영구저장",
+        "R2 활성화 후",
+        "warn"
+      )}
+
+    </div>
+  `;
+}
+
+
+window.previewPhotos =
+function (input) {
+
+  const files =
+    Array.from(
+      input.files || []
     );
+
+
+  QCAI.files.photos =
+    files;
+
+
+  const box =
+    el("photoPreview");
+
+
+  if (!box) {
+    return;
   }
 
-  if (id === "punch") {
 
-    setForm(
-      "pnTable",
-      tbl(
-        CACHE.punch,
+  if (!files.length) {
+
+    box.innerHTML =
+      "사진을 선택하세요.";
+
+    return;
+  }
+
+
+  box.innerHTML = `
+
+    <div style="
+      display:grid;
+      grid-template-columns:
+      repeat(
+        auto-fill,
+        minmax(150px,1fr)
+      );
+      gap:12px;
+    ">
+
+      ${files.map(
+        (file, index) => `
+
+          <div style="
+            padding:8px;
+            border:1px solid #29435b;
+            border-radius:10px;
+          ">
+
+            <img
+              src="${URL.createObjectURL(file)}"
+              style="
+                width:100%;
+                height:120px;
+                object-fit:cover;
+                border-radius:7px;
+              "
+            >
+
+            <small>
+              ${index + 1}.
+              ${esc(file.name)}
+            </small>
+
+          </div>
+
+        `
+      ).join("")}
+
+    </div>
+  `;
+
+};
+
+
+/* =========================================================
+   PUNCH / NCR
+========================================================= */
+
+function punchPage() {
+
+  return `
+
+    ${pageHead(
+      "Punch / NCR",
+      "부적합 및 개선조치 관리"
+    )}
+
+
+    <div class="panel">
+
+      <div class="grid4">
+
+        ${projectSelect(
+          "pnProject"
+        )}
+
+        ${inputField(
+          "번호",
+          "pnNo"
+        )}
+
+
+        <div class="field">
+
+          <label>
+            구분
+          </label>
+
+          <select id="pnType">
+
+            <option>Punch</option>
+            <option>NCR</option>
+
+          </select>
+
+        </div>
+
+
+        <div class="field">
+
+          <label>
+            상태
+          </label>
+
+          <select id="pnStatus">
+
+            <option>OPEN</option>
+            <option>ACTION</option>
+            <option>CLOSE</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      ${inputField(
+        "내용",
+        "pnDescription"
+      )}
+
+      ${inputField(
+        "담당자",
+        "pnOwner"
+      )}
+
+
+      <button
+        class="btn primary"
+        onclick="savePunch()">
+
+        Punch / NCR 저장
+
+      </button>
+
+    </div>
+
+
+    <div class="panel">
+
+      ${table(
+        QCAI.cache.punch,
         [
           ["type", "Type"],
           ["item_no", "No."],
@@ -1582,220 +2938,461 @@ function renderTables(id) {
           ["owner", "Owner"],
           ["status", "Status"]
         ]
-      )
-    );
-  }
+      )}
 
-  if (id === "weld") {
-
-    setForm(
-      "wiTable",
-      tbl(
-        CACHE.weld,
-        [
-          ["project_name", "Project"],
-          ["joint_no", "Joint"],
-          ["overall", "Result"],
-          ["created_at", "Date"]
-        ]
-      )
-    );
-  }
+    </div>
+  `;
 }
 
 
-/* =========================
-   MAIN RENDER
-========================= */
+window.savePunch =
+async function () {
 
-async function show(id) {
+  await API.addPunch({
+
+    project_id:
+      el("pnProject")
+        ?.value || null,
+
+    type:
+      el("pnType")
+        ?.value || "Punch",
+
+    item_no:
+      el("pnNo")
+        ?.value || "",
+
+    description:
+      el("pnDescription")
+        ?.value || "",
+
+    owner:
+      el("pnOwner")
+        ?.value || "",
+
+    status:
+      el("pnStatus")
+        ?.value || "OPEN"
+
+  });
+
+
+  await show("punch");
+
+};
+
+
+/* =========================================================
+   REPORT
+========================================================= */
+
+function reportPage() {
+
+  const d =
+    QCAI.cache.dashboard;
+
+
+  return `
+
+    ${pageHead(
+      "보고서",
+      "D1 품질데이터 통합 현황"
+    )}
+
+
+    <div class="grid4">
+
+      ${kpi(
+        "프로젝트",
+        d.projects || 0
+      )}
+
+      ${kpi(
+        "FIELD WELD",
+        d.field_welds || 0
+      )}
+
+      ${kpi(
+        "WIR",
+        d.wirs || 0
+      )}
+
+      ${kpi(
+        "용접검사",
+        d.inspections || 0
+      )}
+
+      ${kpi(
+        "자재",
+        d.materials || 0
+      )}
+
+      ${kpi(
+        "OPEN PUNCH",
+        d.open_punch || 0,
+        "warn"
+      )}
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   ADMIN
+========================================================= */
+
+function adminPage() {
+
+  return `
+
+    ${pageHead(
+      "관리자",
+      "QCAI Engine Status"
+    )}
+
+
+    <div class="grid2">
+
+      <div class="panel">
+
+        <h3>
+          시스템
+        </h3>
+
+        ${badgeRow(
+          "Website",
+          "ONLINE",
+          "ok"
+        )}
+
+        ${badgeRow(
+          "Worker API",
+          "ONLINE",
+          "ok"
+        )}
+
+        ${badgeRow(
+          "D1 Database",
+          "CONNECTED",
+          "ok"
+        )}
+
+        ${badgeRow(
+          "R2 Storage",
+          "미활성",
+          "warn"
+        )}
+
+      </div>
+
+
+      <div class="panel">
+
+        <h3>
+          환경
+        </h3>
+
+        ${badgeRow(
+          "Domain",
+          QCAI.domain,
+          "info"
+        )}
+
+        ${badgeRow(
+          "QCAI Version",
+          QCAI.version,
+          "ok"
+        )}
+
+      </div>
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   FORM HELPERS
+========================================================= */
+
+function projectSelect(id) {
+
+  return `
+
+    <div class="field">
+
+      <label>
+        프로젝트
+      </label>
+
+      <select id="${id}">
+        ${projectOptions()}
+      </select>
+
+    </div>
+  `;
+}
+
+
+function inputField(
+  label,
+  id,
+  value = ""
+) {
+
+  return `
+
+    <div class="field">
+
+      <label>
+        ${label}
+      </label>
+
+      <input
+        id="${id}"
+        value="${esc(value)}">
+
+    </div>
+  `;
+}
+
+
+function numberField(
+  label,
+  id
+) {
+
+  return `
+
+    <div class="field">
+
+      <label>
+        ${label}
+      </label>
+
+      <input
+        type="number"
+        id="${id}">
+
+    </div>
+  `;
+}
+
+
+function dateField(
+  label,
+  id
+) {
+
+  return `
+
+    <div class="field">
+
+      <label>
+        ${label}
+      </label>
+
+      <input
+        type="date"
+        id="${id}">
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   MAIN SHOW
+========================================================= */
+
+window.show =
+async function (page = "dash") {
+
+  const content =
+    contentEl();
+
+
+  if (!content) {
+    return;
+  }
+
 
   try {
 
-    await refresh();
+    await refreshData();
+
 
     document
-      .querySelectorAll(".menu button")
-      .forEach(btn => {
+      .querySelectorAll(
+        "#menu button"
+      )
+      .forEach(button => {
 
-        btn.classList.toggle(
+        button.classList.toggle(
           "active",
-          btn.dataset.id === id
+          button.dataset.id === page
         );
 
       });
 
-    const found =
-      items.find(x => x[0] === id);
 
-    title.textContent =
-      found
-        ? found[1].replace(/^.. /, "")
-        : "Dashboard";
-
-    const c =
-      document.getElementById("content");
-
-    if (id === "project") {
-
-      c.innerHTML =
-        projectPage();
-
-    } else if (id === "drawing") {
-
-      c.innerHTML =
-        drawingPage();
-
-    } else if (id === "field") {
-
-      c.innerHTML =
-        fieldPage();
-
-    } else if (id === "wir") {
-
-      c.innerHTML =
-        wirPage();
-
-    } else if (id === "weld") {
-
-      c.innerHTML =
-        weldPage();
-
-    } else if (id === "material") {
-
-      c.innerHTML =
-        materialPage();
-
-    } else if (id === "prod") {
-
-      c.innerHTML =
-        prodPage();
-
-    } else if (id === "progress") {
-
-      c.innerHTML =
-        progressPage();
-
-    } else if (id === "photos") {
-
-      c.innerHTML =
-        photosPage();
-
-    } else if (id === "punch") {
-
-      c.innerHTML =
-        punchPage();
-
-    } else if (id === "report") {
-
-      c.innerHTML =
-        reportPage();
-
-    } else if (id === "admin") {
-
-      c.innerHTML =
-        adminPage();
-
-    } else {
-
-      c.innerHTML =
-
-        h(
-          "Project Quality Dashboard",
-          "Cloudflare D1 실데이터 기준 현황"
-        )
-
-        +
-
-        `
-        <div class="grid4">
-
-          ${k(
-            "프로젝트",
-            CACHE.dashboard.projects || 0
-          )}
-
-          ${k(
-            "FIELD WELD",
-            CACHE.dashboard.field_welds || 0
-          )}
-
-          ${k(
-            "WIR",
-            CACHE.dashboard.wirs || 0
-          )}
-
-          ${k(
-            "OPEN PUNCH",
-            CACHE.dashboard.open_punch || 0,
-            "warn"
-          )}
-
-        </div>
+    const menu =
+      menuItems.find(
+        item =>
+          item[0] === page
+      );
 
 
-        <div
-          class="grid2"
-          style="margin-top:14px">
+    if (el("title")) {
 
-          <div class="panel">
+      el("title").textContent =
+        menu
+          ? menu[1]
+          : "Dashboard";
 
-            <h3>
-              프로젝트
-            </h3>
-
-            ${tbl(
-              CACHE.projects,
-              [
-                ["name", "Project"],
-                ["client", "Client"],
-                ["site", "Site"],
-                ["status", "Status"]
-              ]
-            )}
-
-          </div>
-
-
-          <div class="panel">
-
-            <h3>
-              최근 용접검사
-            </h3>
-
-            ${tbl(
-              CACHE.weld.slice(0, 6),
-              [
-                ["project_name", "Project"],
-                ["joint_no", "Joint"],
-                ["overall", "Result"]
-              ]
-            )}
-
-          </div>
-
-        </div>
-        `;
     }
 
-    renderTables(id);
 
-  } catch (err) {
+    switch (page) {
+
+      case "project":
+
+        content.innerHTML =
+          projectPage();
+
+        break;
+
+
+      case "drawing":
+
+        content.innerHTML =
+          drawingPage();
+
+        break;
+
+
+      case "field":
+
+        content.innerHTML =
+          fieldPage();
+
+        break;
+
+
+      case "wir":
+
+        content.innerHTML =
+          wirPage();
+
+        break;
+
+
+      case "weld":
+
+        content.innerHTML =
+          weldPage();
+
+        break;
+
+
+      case "material":
+
+        content.innerHTML =
+          materialPage();
+
+        break;
+
+
+      case "prod":
+
+        content.innerHTML =
+          productivityPage();
+
+        break;
+
+
+      case "progress":
+
+        content.innerHTML =
+          progressPage();
+
+        break;
+
+
+      case "photos":
+
+        content.innerHTML =
+          photosPage();
+
+        break;
+
+
+      case "punch":
+
+        content.innerHTML =
+          punchPage();
+
+        break;
+
+
+      case "report":
+
+        content.innerHTML =
+          reportPage();
+
+        break;
+
+
+      case "admin":
+
+        content.innerHTML =
+          adminPage();
+
+        break;
+
+
+      default:
+
+        content.innerHTML =
+          dashboardPage();
+
+    }
+
+
+  } catch (error) {
 
     console.error(
-      "QCAI ERROR",
-      err
+      "QCAI SHOW ERROR",
+      error
     );
 
-    content.innerHTML =
-      h(
-        "QCAI Engine 연결 오류",
-        "Worker API 또는 D1 연결 상태를 확인하세요."
-      )
 
-      +
+    if (
+      error.status === 401
+    ) {
 
-      `
+      appEl()
+        ?.classList
+        .add("hidden");
+
+
+      loginEl()
+        ?.classList
+        .remove("hidden");
+
+
+      return;
+    }
+
+
+    content.innerHTML = `
+
+      ${pageHead(
+        "QCAI Engine 오류",
+        "데이터를 불러오지 못했습니다."
+      )}
+
       <div class="panel">
 
         <span class="badge ng">
@@ -1803,833 +3400,95 @@ async function show(id) {
         </span>
 
         <p>
-          ${e(err.message)}
+          ${esc(error.message)}
         </p>
 
       </div>
-      `;
+    `;
+
   }
+
+};
+
+
+/* =========================================================
+   SESSION RESTORE
+========================================================= */
+
+async function restoreSession() {
+
+  try {
+
+    await API.session();
+
+    return true;
+
+  } catch {
+
+    return false;
+
+  }
+
 }
 
 
-/* =========================
-   BACK BUTTON
-========================= */
+/* =========================================================
+   INITIALIZE
+========================================================= */
 
-window.addEventListener(
-  "popstate",
-  () => {
+async function initQCAI() {
 
-    if (
-      !app.classList.contains("hidden")
-    ) {
+  createPublicSections();
 
-      show("dash");
+  connectTopNav();
 
-    }
+  buildMenu();
 
-  }
-);
 
-
-/* =========================
-   INITIAL
-========================= */
-
-show("dash");
-
-(function () {
-
-  function getSite() {
-    return document.getElementById("site");
-  }
-
-  function getApp() {
-    return document.getElementById("app");
-  }
-
-  function getLogin() {
-    return document.getElementById("login");
-  }
-
-
-  /* =======================================================
-     메인 페이지용 섹션 자동 생성
-  ======================================================= */
-
-  function createMainSections() {
-
-    const site = getSite();
-
-    if (!site) {
-      return;
-    }
-
-
-    /* HOME */
-
-    const hero =
-      site.querySelector(".portfolio-hero");
-
-    if (hero && !hero.id) {
-      hero.id = "home";
-    }
-
-
-    /* SYSTEM SCREEN */
-
-    const wraps =
-      site.querySelectorAll(".portfolio-wrap");
-
-    if (
-      wraps.length &&
-      !document.getElementById("screens")
-    ) {
-      wraps[0].id = "screens";
-    }
-
-
-    /* QCAI 소개 */
-
-    if (
-      !document.getElementById("about")
-    ) {
-
-      const section =
-        document.createElement("section");
-
-      section.id = "about";
-      section.className =
-        "portfolio-wrap";
-
-      section.innerHTML = `
-        <div class="portfolio-title">
-          <h3>QCAI 소개</h3>
-          <span>ABOUT QCAI</span>
-        </div>
-
-        <div class="panel">
-          <h2>
-            Semiconductor Construction Quality AI Platform
-          </h2>
-
-          <p class="note" style="font-size:15px;line-height:1.9">
-            QCAI Professional은 반도체 건설현장의
-            도면, FIELD WELD, WIR, 용접검사,
-            자재관리, 생산성, 공정률, 사진대지,
-            Punch/NCR 및 품질보고서를 하나의
-            시스템으로 통합하는 AI 품질관리 플랫폼입니다.
-          </p>
-        </div>
-      `;
-
-      const screens =
-        document.getElementById("screens");
-
-      if (screens) {
-        screens.before(section);
-      } else {
-        site.appendChild(section);
-      }
-    }
-
-
-    /* 주요기능 */
-
-    if (
-      !document.getElementById("features")
-    ) {
-
-      const section =
-        document.createElement("section");
-
-      section.id = "features";
-      section.className =
-        "portfolio-wrap";
-
-      section.innerHTML = `
-        <div class="portfolio-title">
-          <h3>주요기능</h3>
-          <span>CORE FEATURES</span>
-        </div>
-
-        <div class="screen-grid">
-
-          <div
-            class="screen-card"
-            onclick="openProduct('drawing')">
-
-            <div class="screen-caption">
-              <span class="screen-no">AI</span>
-
-              <div>
-                <b>AI 도면분석</b>
-                <small>도면 파일 분석 및 데이터 추출</small>
-              </div>
-            </div>
-
-          </div>
-
-
-          <div
-            class="screen-card"
-            onclick="openProduct('field')">
-
-            <div class="screen-caption">
-              <span class="screen-no">FW</span>
-
-              <div>
-                <b>FIELD WELD</b>
-                <small>Joint / Spool / Welder 관리</small>
-              </div>
-            </div>
-
-          </div>
-
-
-          <div
-            class="screen-card"
-            onclick="openProduct('wir')">
-
-            <div class="screen-caption">
-              <span class="screen-no">W</span>
-
-              <div>
-                <b>WIR 자동작성</b>
-                <small>검사요청 데이터 통합 관리</small>
-              </div>
-            </div>
-
-          </div>
-
-
-          <div
-            class="screen-card"
-            onclick="openProduct('weld')">
-
-            <div class="screen-caption">
-              <span class="screen-no">QC</span>
-
-              <div>
-                <b>용접 AI검사</b>
-                <small>사진기반 용접 외관검사</small>
-              </div>
-            </div>
-
-          </div>
-
-
-          <div
-            class="screen-card"
-            onclick="openProduct('progress')">
-
-            <div class="screen-caption">
-              <span class="screen-no">%</span>
-
-              <div>
-                <b>실시간 공정률</b>
-                <small>계획 대비 실적 관리</small>
-              </div>
-            </div>
-
-          </div>
-
-
-          <div
-            class="screen-card"
-            onclick="openProduct('report')">
-
-            <div class="screen-caption">
-              <span class="screen-no">R</span>
-
-              <div>
-                <b>보고서 자동화</b>
-                <small>D1 품질 데이터 통합 집계</small>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-      `;
-
-      const screens =
-        document.getElementById("screens");
-
-      if (screens) {
-        screens.before(section);
-      } else {
-        site.appendChild(section);
-      }
-    }
-
-
-    /* AI 품질검사 */
-
-    if (
-      !document.getElementById("ai-quality")
-    ) {
-
-      const section =
-        document.createElement("section");
-
-      section.id = "ai-quality";
-      section.className =
-        "portfolio-wrap";
-
-      section.innerHTML = `
-        <div class="portfolio-title">
-          <h3>AI 품질검사</h3>
-          <span>AI QUALITY INSPECTION</span>
-        </div>
-
-        <div class="grid2">
-
-          <div class="panel">
-
-            <h3>
-              용접 AI 외관검사
-            </h3>
-
-            <p class="note">
-              검사사진 추가 → 미리보기 →
-              검사 실행 → 검사결과 저장
-            </p>
-
-            <button
-              class="btn primary"
-              onclick="openProduct('weld')">
-
-              용접 AI검사 시작 →
-
-            </button>
-
-          </div>
-
-
-          <div class="panel">
-
-            <h3>
-              검사 표준
-            </h3>
-
-            <div class="row">
-              <span>비드</span>
-              <span class="badge ok">CHECK</span>
-            </div>
-
-            <div class="row">
-              <span>언더컷</span>
-              <span class="badge ok">CHECK</span>
-            </div>
-
-            <div class="row">
-              <span>오버랩</span>
-              <span class="badge ok">CHECK</span>
-            </div>
-
-            <div class="row">
-              <span>기공 / 크랙</span>
-              <span class="badge ok">CHECK</span>
-            </div>
-
-          </div>
-
-        </div>
-      `;
-
-      const screens =
-        document.getElementById("screens");
-
-      if (screens) {
-        screens.before(section);
-      } else {
-        site.appendChild(section);
-      }
-    }
-
-
-    /* 도입문의 */
-
-    if (
-      !document.getElementById("contact")
-    ) {
-
-      const section =
-        document.createElement("section");
-
-      section.id = "contact";
-      section.className =
-        "portfolio-wrap";
-
-      section.innerHTML = `
-        <div class="portfolio-title">
-          <h3>도입문의</h3>
-          <span>CONTACT</span>
-        </div>
-
-        <div class="panel">
-
-          <h3>
-            QCAI Professional 도입문의
-          </h3>
-
-          <p class="note">
-            반도체 건설현장 품질관리 시스템,
-            기업용 QCAI 구축 및 현장 적용 문의
-          </p>
-
-          <a
-            class="btn primary"
-            href="mailto:kdd0916@naver.com?subject=QCAI%20Professional%20도입문의">
-
-            이메일 문의 →
-
-          </a>
-
-        </div>
-      `;
-
-      site.appendChild(section);
-    }
-
-
-    /* 고객지원 */
-
-    if (
-      !document.getElementById("support")
-    ) {
-
-      const section =
-        document.createElement("section");
-
-      section.id = "support";
-      section.className =
-        "portfolio-wrap";
-
-      section.innerHTML = `
-        <div class="portfolio-title">
-          <h3>고객지원</h3>
-          <span>SUPPORT</span>
-        </div>
-
-        <div class="panel">
-
-          <h3>
-            QCAI 고객지원
-          </h3>
-
-          <p class="note">
-            계정 · 시스템 사용 · 프로젝트 설정 ·
-            품질 데이터 관리 · 기술지원 문의
-          </p>
-
-          <a
-            class="btn ghost"
-            href="mailto:kdd0916@naver.com?subject=QCAI%20고객지원">
-
-            고객지원 문의 →
-
-          </a>
-
-        </div>
-      `;
-
-      site.appendChild(section);
-    }
-
-  }
-
-
-  /* =======================================================
-     메인 페이지 표시
-  ======================================================= */
-
-  window.showQCAIHome =
-  function () {
-
-    const site =
-      getSite();
-
-    const app =
-      getApp();
-
-    const login =
-      getLogin();
-
-
-    if (app) {
-      app.classList.add(
-        "hidden"
-      );
-    }
-
-
-    if (login) {
-      login.classList.add(
-        "hidden"
-      );
-    }
-
-
-    if (site) {
-      site.classList.remove(
-        "hidden"
-      );
-    }
-
-
-    history.replaceState(
-      {
-        qcai: true,
-        page: "home"
-      },
-      "",
-      location.pathname
+  const logo =
+    document.querySelector(
+      ".site-logo"
     );
 
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-
-
-    setActiveTopMenu(
-      "home"
-    );
-
-  };
-
-
-  /* =======================================================
-     상단 메뉴 이동
-  ======================================================= */
-
-  window.siteNavigate =
-  function (sectionId) {
-
-    createMainSections();
-
-
-    const site =
-      getSite();
-
-    const app =
-      getApp();
-
-    const login =
-      getLogin();
-
-
-    if (app) {
-      app.classList.add(
-        "hidden"
-      );
-    }
-
-
-    if (login) {
-      login.classList.add(
-        "hidden"
-      );
-    }
-
-
-    if (site) {
-      site.classList.remove(
-        "hidden"
-      );
-    }
-
-
-    if (
-      sectionId === "home"
-    ) {
-
-      window.showQCAIHome();
-
-      return;
-    }
-
-
-    const target =
-      document.getElementById(
-        sectionId
-      );
-
-
-    if (target) {
-
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-
-    }
-
-
-    setActiveTopMenu(
-      sectionId
-    );
-
-
-    history.replaceState(
-      {
-        qcai: true,
-        page: sectionId
-      },
-      "",
-      "#" + sectionId
-    );
-
-  };
-
-
-  /* =======================================================
-     상단 active 메뉴
-  ======================================================= */
-
-  function setActiveTopMenu(
-    section
-  ) {
-
-    const links =
-      document.querySelectorAll(
-        ".site-nav a"
-      );
-
-
-    links.forEach(
-      link => {
-
-        link.classList.remove(
-          "active"
-        );
-
-      }
-    );
-
-
-    const map = {
-      home: 0,
-      about: 1,
-      features: 2,
-      "ai-quality": 3,
-      screens: 4,
-      contact: 5,
-      support: 6
-    };
-
-
-    const index =
-      map[section];
-
-
-    if (
-      index !== undefined &&
-      links[index]
-    ) {
-
-      links[index]
-        .classList
-        .add(
-          "active"
-        );
-
-    }
-
-  }
-
-
-  /* =======================================================
-     기존 상단 메뉴 강제 연결
-  ======================================================= */
-
-  function connectTopNavigation() {
-
-    const links =
-      document.querySelectorAll(
-        ".site-nav a"
-      );
-
-
-    const sections = [
-      "home",
-      "about",
-      "features",
-      "ai-quality",
-      "screens",
-      "contact",
-      "support"
-    ];
-
-
-    links.forEach(
-      (link, index) => {
-
-        const target =
-          sections[index];
-
-
-        if (!target) {
-          return;
-        }
-
-
-        link.href =
-          target === "home"
-            ? "#"
-            : "#" + target;
-
-
-        link.onclick =
-          function (event) {
-
-            event.preventDefault();
-
-            siteNavigate(
-              target
-            );
-
-          };
-
-      }
-    );
-
-  }
-
-
-  /* =======================================================
-     시스템 내부 홈 버튼 강제 수정
-  ======================================================= */
-
-  window.goHome =
-  function () {
-
-    showQCAIHome();
-
-  };
-
-
-  /* =======================================================
-     홈 로고 클릭
-  ======================================================= */
-
-  function connectLogo() {
-
-    const logo =
-      document.querySelector(
-        ".site-logo"
-      );
-
-
-    if (!logo) {
-      return;
-    }
-
+  if (logo) {
 
     logo.style.cursor =
       "pointer";
 
-
     logo.onclick =
-      function () {
-
-        showQCAIHome();
-
-      };
+      () => goHome();
 
   }
 
 
-  /* =======================================================
-     시스템 화면 카드
-  ======================================================= */
 
-  function connectSystemCards() {
-
-    const cards =
-      document.querySelectorAll(
-        "#screens .screen-card"
-      );
-
-
-    cards.forEach(
-      card => {
-
-        card.style.cursor =
-          "pointer";
-
-      }
-    );
-
-  }
-
-
-  /* =======================================================
-     브라우저 뒤로가기
-  ======================================================= */
-
-  window.addEventListener(
-    "popstate",
-    function () {
-
-      const app =
-        getApp();
-
-
-      if (
-        app &&
-        !app.classList.contains(
-          "hidden"
-        )
-      ) {
-
-        showQCAIHome();
-
-      }
-
-    }
-  );
-
-
-  /* =======================================================
-     START
-  ======================================================= */
-
-  function initMainNavigation() {
-
-    createMainSections();
-
-    connectTopNavigation();
-
-    connectLogo();
-
-    connectSystemCards();
-
-  }
-
-
-  if (
-    document.readyState ===
-    "loading"
-  ) {
-
-    document.addEventListener(
-      "DOMContentLoaded",
-      initMainNavigation
-    );
-
-  } else {
-
-    initMainNavigation();
-
-  }
+  showPublicSite();
 
 
   console.log(
-    "QCAI MAIN NAVIGATION FIX v1.5 READY"
+    "QCAI Professional v2.0 READY"
   );
 
-})();
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+if (
+  document.readyState ===
+  "loading"
+) {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initQCAI
+  );
+
+} else {
+
+  initQCAI();
+
+}

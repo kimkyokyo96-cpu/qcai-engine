@@ -1837,3 +1837,799 @@ window.addEventListener(
 ========================= */
 
 show("dash");
+
+(function () {
+
+  function getSite() {
+    return document.getElementById("site");
+  }
+
+  function getApp() {
+    return document.getElementById("app");
+  }
+
+  function getLogin() {
+    return document.getElementById("login");
+  }
+
+
+  /* =======================================================
+     메인 페이지용 섹션 자동 생성
+  ======================================================= */
+
+  function createMainSections() {
+
+    const site = getSite();
+
+    if (!site) {
+      return;
+    }
+
+
+    /* HOME */
+
+    const hero =
+      site.querySelector(".portfolio-hero");
+
+    if (hero && !hero.id) {
+      hero.id = "home";
+    }
+
+
+    /* SYSTEM SCREEN */
+
+    const wraps =
+      site.querySelectorAll(".portfolio-wrap");
+
+    if (
+      wraps.length &&
+      !document.getElementById("screens")
+    ) {
+      wraps[0].id = "screens";
+    }
+
+
+    /* QCAI 소개 */
+
+    if (
+      !document.getElementById("about")
+    ) {
+
+      const section =
+        document.createElement("section");
+
+      section.id = "about";
+      section.className =
+        "portfolio-wrap";
+
+      section.innerHTML = `
+        <div class="portfolio-title">
+          <h3>QCAI 소개</h3>
+          <span>ABOUT QCAI</span>
+        </div>
+
+        <div class="panel">
+          <h2>
+            Semiconductor Construction Quality AI Platform
+          </h2>
+
+          <p class="note" style="font-size:15px;line-height:1.9">
+            QCAI Professional은 반도체 건설현장의
+            도면, FIELD WELD, WIR, 용접검사,
+            자재관리, 생산성, 공정률, 사진대지,
+            Punch/NCR 및 품질보고서를 하나의
+            시스템으로 통합하는 AI 품질관리 플랫폼입니다.
+          </p>
+        </div>
+      `;
+
+      const screens =
+        document.getElementById("screens");
+
+      if (screens) {
+        screens.before(section);
+      } else {
+        site.appendChild(section);
+      }
+    }
+
+
+    /* 주요기능 */
+
+    if (
+      !document.getElementById("features")
+    ) {
+
+      const section =
+        document.createElement("section");
+
+      section.id = "features";
+      section.className =
+        "portfolio-wrap";
+
+      section.innerHTML = `
+        <div class="portfolio-title">
+          <h3>주요기능</h3>
+          <span>CORE FEATURES</span>
+        </div>
+
+        <div class="screen-grid">
+
+          <div
+            class="screen-card"
+            onclick="openProduct('drawing')">
+
+            <div class="screen-caption">
+              <span class="screen-no">AI</span>
+
+              <div>
+                <b>AI 도면분석</b>
+                <small>도면 파일 분석 및 데이터 추출</small>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div
+            class="screen-card"
+            onclick="openProduct('field')">
+
+            <div class="screen-caption">
+              <span class="screen-no">FW</span>
+
+              <div>
+                <b>FIELD WELD</b>
+                <small>Joint / Spool / Welder 관리</small>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div
+            class="screen-card"
+            onclick="openProduct('wir')">
+
+            <div class="screen-caption">
+              <span class="screen-no">W</span>
+
+              <div>
+                <b>WIR 자동작성</b>
+                <small>검사요청 데이터 통합 관리</small>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div
+            class="screen-card"
+            onclick="openProduct('weld')">
+
+            <div class="screen-caption">
+              <span class="screen-no">QC</span>
+
+              <div>
+                <b>용접 AI검사</b>
+                <small>사진기반 용접 외관검사</small>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div
+            class="screen-card"
+            onclick="openProduct('progress')">
+
+            <div class="screen-caption">
+              <span class="screen-no">%</span>
+
+              <div>
+                <b>실시간 공정률</b>
+                <small>계획 대비 실적 관리</small>
+              </div>
+            </div>
+
+          </div>
+
+
+          <div
+            class="screen-card"
+            onclick="openProduct('report')">
+
+            <div class="screen-caption">
+              <span class="screen-no">R</span>
+
+              <div>
+                <b>보고서 자동화</b>
+                <small>D1 품질 데이터 통합 집계</small>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      `;
+
+      const screens =
+        document.getElementById("screens");
+
+      if (screens) {
+        screens.before(section);
+      } else {
+        site.appendChild(section);
+      }
+    }
+
+
+    /* AI 품질검사 */
+
+    if (
+      !document.getElementById("ai-quality")
+    ) {
+
+      const section =
+        document.createElement("section");
+
+      section.id = "ai-quality";
+      section.className =
+        "portfolio-wrap";
+
+      section.innerHTML = `
+        <div class="portfolio-title">
+          <h3>AI 품질검사</h3>
+          <span>AI QUALITY INSPECTION</span>
+        </div>
+
+        <div class="grid2">
+
+          <div class="panel">
+
+            <h3>
+              용접 AI 외관검사
+            </h3>
+
+            <p class="note">
+              검사사진 추가 → 미리보기 →
+              검사 실행 → 검사결과 저장
+            </p>
+
+            <button
+              class="btn primary"
+              onclick="openProduct('weld')">
+
+              용접 AI검사 시작 →
+
+            </button>
+
+          </div>
+
+
+          <div class="panel">
+
+            <h3>
+              검사 표준
+            </h3>
+
+            <div class="row">
+              <span>비드</span>
+              <span class="badge ok">CHECK</span>
+            </div>
+
+            <div class="row">
+              <span>언더컷</span>
+              <span class="badge ok">CHECK</span>
+            </div>
+
+            <div class="row">
+              <span>오버랩</span>
+              <span class="badge ok">CHECK</span>
+            </div>
+
+            <div class="row">
+              <span>기공 / 크랙</span>
+              <span class="badge ok">CHECK</span>
+            </div>
+
+          </div>
+
+        </div>
+      `;
+
+      const screens =
+        document.getElementById("screens");
+
+      if (screens) {
+        screens.before(section);
+      } else {
+        site.appendChild(section);
+      }
+    }
+
+
+    /* 도입문의 */
+
+    if (
+      !document.getElementById("contact")
+    ) {
+
+      const section =
+        document.createElement("section");
+
+      section.id = "contact";
+      section.className =
+        "portfolio-wrap";
+
+      section.innerHTML = `
+        <div class="portfolio-title">
+          <h3>도입문의</h3>
+          <span>CONTACT</span>
+        </div>
+
+        <div class="panel">
+
+          <h3>
+            QCAI Professional 도입문의
+          </h3>
+
+          <p class="note">
+            반도체 건설현장 품질관리 시스템,
+            기업용 QCAI 구축 및 현장 적용 문의
+          </p>
+
+          <a
+            class="btn primary"
+            href="mailto:kdd0916@naver.com?subject=QCAI%20Professional%20도입문의">
+
+            이메일 문의 →
+
+          </a>
+
+        </div>
+      `;
+
+      site.appendChild(section);
+    }
+
+
+    /* 고객지원 */
+
+    if (
+      !document.getElementById("support")
+    ) {
+
+      const section =
+        document.createElement("section");
+
+      section.id = "support";
+      section.className =
+        "portfolio-wrap";
+
+      section.innerHTML = `
+        <div class="portfolio-title">
+          <h3>고객지원</h3>
+          <span>SUPPORT</span>
+        </div>
+
+        <div class="panel">
+
+          <h3>
+            QCAI 고객지원
+          </h3>
+
+          <p class="note">
+            계정 · 시스템 사용 · 프로젝트 설정 ·
+            품질 데이터 관리 · 기술지원 문의
+          </p>
+
+          <a
+            class="btn ghost"
+            href="mailto:kdd0916@naver.com?subject=QCAI%20고객지원">
+
+            고객지원 문의 →
+
+          </a>
+
+        </div>
+      `;
+
+      site.appendChild(section);
+    }
+
+  }
+
+
+  /* =======================================================
+     메인 페이지 표시
+  ======================================================= */
+
+  window.showQCAIHome =
+  function () {
+
+    const site =
+      getSite();
+
+    const app =
+      getApp();
+
+    const login =
+      getLogin();
+
+
+    if (app) {
+      app.classList.add(
+        "hidden"
+      );
+    }
+
+
+    if (login) {
+      login.classList.add(
+        "hidden"
+      );
+    }
+
+
+    if (site) {
+      site.classList.remove(
+        "hidden"
+      );
+    }
+
+
+    history.replaceState(
+      {
+        qcai: true,
+        page: "home"
+      },
+      "",
+      location.pathname
+    );
+
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+
+    setActiveTopMenu(
+      "home"
+    );
+
+  };
+
+
+  /* =======================================================
+     상단 메뉴 이동
+  ======================================================= */
+
+  window.siteNavigate =
+  function (sectionId) {
+
+    createMainSections();
+
+
+    const site =
+      getSite();
+
+    const app =
+      getApp();
+
+    const login =
+      getLogin();
+
+
+    if (app) {
+      app.classList.add(
+        "hidden"
+      );
+    }
+
+
+    if (login) {
+      login.classList.add(
+        "hidden"
+      );
+    }
+
+
+    if (site) {
+      site.classList.remove(
+        "hidden"
+      );
+    }
+
+
+    if (
+      sectionId === "home"
+    ) {
+
+      window.showQCAIHome();
+
+      return;
+    }
+
+
+    const target =
+      document.getElementById(
+        sectionId
+      );
+
+
+    if (target) {
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    }
+
+
+    setActiveTopMenu(
+      sectionId
+    );
+
+
+    history.replaceState(
+      {
+        qcai: true,
+        page: sectionId
+      },
+      "",
+      "#" + sectionId
+    );
+
+  };
+
+
+  /* =======================================================
+     상단 active 메뉴
+  ======================================================= */
+
+  function setActiveTopMenu(
+    section
+  ) {
+
+    const links =
+      document.querySelectorAll(
+        ".site-nav a"
+      );
+
+
+    links.forEach(
+      link => {
+
+        link.classList.remove(
+          "active"
+        );
+
+      }
+    );
+
+
+    const map = {
+      home: 0,
+      about: 1,
+      features: 2,
+      "ai-quality": 3,
+      screens: 4,
+      contact: 5,
+      support: 6
+    };
+
+
+    const index =
+      map[section];
+
+
+    if (
+      index !== undefined &&
+      links[index]
+    ) {
+
+      links[index]
+        .classList
+        .add(
+          "active"
+        );
+
+    }
+
+  }
+
+
+  /* =======================================================
+     기존 상단 메뉴 강제 연결
+  ======================================================= */
+
+  function connectTopNavigation() {
+
+    const links =
+      document.querySelectorAll(
+        ".site-nav a"
+      );
+
+
+    const sections = [
+      "home",
+      "about",
+      "features",
+      "ai-quality",
+      "screens",
+      "contact",
+      "support"
+    ];
+
+
+    links.forEach(
+      (link, index) => {
+
+        const target =
+          sections[index];
+
+
+        if (!target) {
+          return;
+        }
+
+
+        link.href =
+          target === "home"
+            ? "#"
+            : "#" + target;
+
+
+        link.onclick =
+          function (event) {
+
+            event.preventDefault();
+
+            siteNavigate(
+              target
+            );
+
+          };
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     시스템 내부 홈 버튼 강제 수정
+  ======================================================= */
+
+  window.goHome =
+  function () {
+
+    showQCAIHome();
+
+  };
+
+
+  /* =======================================================
+     홈 로고 클릭
+  ======================================================= */
+
+  function connectLogo() {
+
+    const logo =
+      document.querySelector(
+        ".site-logo"
+      );
+
+
+    if (!logo) {
+      return;
+    }
+
+
+    logo.style.cursor =
+      "pointer";
+
+
+    logo.onclick =
+      function () {
+
+        showQCAIHome();
+
+      };
+
+  }
+
+
+  /* =======================================================
+     시스템 화면 카드
+  ======================================================= */
+
+  function connectSystemCards() {
+
+    const cards =
+      document.querySelectorAll(
+        "#screens .screen-card"
+      );
+
+
+    cards.forEach(
+      card => {
+
+        card.style.cursor =
+          "pointer";
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     브라우저 뒤로가기
+  ======================================================= */
+
+  window.addEventListener(
+    "popstate",
+    function () {
+
+      const app =
+        getApp();
+
+
+      if (
+        app &&
+        !app.classList.contains(
+          "hidden"
+        )
+      ) {
+
+        showQCAIHome();
+
+      }
+
+    }
+  );
+
+
+  /* =======================================================
+     START
+  ======================================================= */
+
+  function initMainNavigation() {
+
+    createMainSections();
+
+    connectTopNavigation();
+
+    connectLogo();
+
+    connectSystemCards();
+
+  }
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initMainNavigation
+    );
+
+  } else {
+
+    initMainNavigation();
+
+  }
+
+
+  console.log(
+    "QCAI MAIN NAVIGATION FIX v1.5 READY"
+  );
+
+})();

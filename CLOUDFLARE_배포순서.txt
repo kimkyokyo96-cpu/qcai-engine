@@ -1,0 +1,22 @@
+QCAI Engine v1 — Cloudflare 배포 순서
+
+[필수 리소스]
+1. D1 데이터베이스 이름: qcai-db
+2. R2 버킷 이름: qcai-files
+3. Worker 이름: qcai-engine
+
+[권장 방법]
+Cloudflare Dashboard 업로드만으로는 D1/R2 바인딩 + Worker source 구성까지 한 번에 처리하기 어렵습니다.
+엔진형은 Wrangler CLI 또는 GitHub 연동 배포를 권장합니다.
+
+명령:
+npm install
+npx wrangler login
+npx wrangler d1 create qcai-db
+  -> 나온 database_id를 wrangler.jsonc의 REPLACE_WITH_D1_DATABASE_ID에 입력
+npx wrangler r2 bucket create qcai-files
+npx wrangler d1 migrations apply qcai-db --remote
+npx wrangler deploy
+
+배포 후:
+Worker Settings > Domains & Routes > Custom Domain > qcaii.store

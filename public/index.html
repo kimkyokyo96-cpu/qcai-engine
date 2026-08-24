@@ -1,0 +1,128 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QCAI Professional</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#081827">
+<meta name="description" content="QCAI Professional - 건설현장 품질관리 AI 플랫폼">
+<meta property="og:title" content="QCAI Professional">
+<meta property="og:description" content="도면 · FIELD WELD · WIR · 용접검사 · 사진대지 · 보고서 통합 품질관리 플랫폼">
+<meta property="og:url" content="https://qcaii.store/">
+<meta property="og:type" content="website">
+
+<link rel="preload" href="assets/css/app.css" as="style">
+<link rel="preload" href="assets/js/app.js" as="script">
+</head><body>
+<section id="site">
+<header>
+  <div class="site-logo">
+    <div class="site-logo-mark">🔔</div>
+    <div><strong>QCAI</strong><small>QC AI PROFESSIONAL</small></div>
+  </div>
+  <nav class="site-nav">
+    <a class="active">Home</a><a>QCAI 소개</a><a>주요기능</a><a>AI 품질검사</a><a>시스템 화면</a><a>도입문의</a><a>고객지원</a>
+  </nav>
+  <button class="btn site-connect" onclick="openProduct('dash')">QCAI 접속 →</button>
+</header>
+
+<section class="portfolio-hero">
+ <div class="hero-copy">
+   <div class="hero-eyebrow">SEMICONDUCTOR PIPING QUALITY PLATFORM</div>
+   <h1>반도체 배관 품질관리<br>AI 플랫폼 <em>QCAI</em></h1>
+   <h2>Professional</h2>
+   <p>도면부터 시공, 검증, 보고서까지 현장 품질관리를 하나로 연결하는 All-in-One AI 솔루션</p>
+   <div class="hero-chips">
+     <span class="hero-chip"><b>◉</b>AI 도면분석</span>
+     <span class="hero-chip"><b>◇</b>용접 AI검사</span>
+     <span class="hero-chip"><b>▣</b>실시간 공정률</span>
+     <span class="hero-chip"><b>▤</b>품질 데이터 통합</span>
+     <span class="hero-chip"><b>▥</b>보고서 자동화</span>
+   </div>
+ </div>
+
+ <div class="dashboard-showcase" onclick="openProduct('dash')" style="cursor:pointer" title="클릭하여 QCAI Dashboard 접속">
+   <div class="showcase-top"><div class="showcase-brand">QCAI <span>Professional</span></div><div class="showcase-user">🔔 12 &nbsp; 👤 관리자</div></div>
+   <div class="showcase-body">
+     <div class="mini-side">
+       <div>▣ Dashboard</div><div>▤ 프로젝트</div><div>▧ 도면 AI</div><div>⌘ FIELD WELD</div><div>▥ WIR</div><div>◉ 용접검사</div><div>▦ 자재관리</div><div>▥ 생산성관리</div><div>▥ 공정률</div><div>▧ 사진대지</div><div>⚠ Punch·NCR</div><div>▤ 보고서</div><div>⚙ 관리자</div>
+     </div>
+     <div class="mini-main">
+       <div class="mini-title"><b>Project Quality Dashboard</b><span style="color:#72869a;font-size:8px">Y1 FAB · F02</span></div>
+       <div class="mini-kpis">
+         <div class="mini-kpi"><small>프로젝트</small><b>12</b></div>
+         <div class="mini-kpi"><small>FIELD WELD</small><b>8,542</b></div>
+         <div class="mini-kpi good"><small>WIR 진행률</small><b>92.1%</b></div>
+         <div class="mini-kpi"><small>검사 합격률</small><b>96.3%</b></div>
+         <div class="mini-kpi warn"><small>Punch</small><b>28</b></div>
+       </div>
+       <div class="mini-row">
+         <div class="mini-box"><div class="mini-box-title">공정률 현황</div><div class="donut"></div></div>
+         <div class="mini-box linechart"><div class="mini-box-title">FIELD WELD 추이</div><svg viewBox="0 0 200 90"><polyline fill="none" stroke="#3597ff" stroke-width="2" points="0,75 25,68 50,58 75,51 100,40 125,42 150,30 175,35 200,18"/><line x1="0" y1="80" x2="200" y2="80" stroke="#243749"/></svg></div>
+         <div class="mini-box"><div class="mini-box-title">검사 결과 현황</div><div class="donut" style="background:conic-gradient(#31df91 0 96%,#efbc45 96% 98%,#e55b69 98%)"></div></div>
+       </div>
+       <div class="activity">
+         <div class="mini-box"><div class="mini-box-title">최근 알림</div><div class="thumb-table"><i></i><i></i><i></i><i></i></div></div>
+         <div class="mini-box"><div class="mini-box-title">최근 작업 현황</div><div class="thumb-table"><i></i><i></i><i></i><i></i></div></div>
+       </div>
+     </div>
+   </div>
+ </div>
+</section>
+
+<section class="portfolio-wrap">
+ <div class="portfolio-title"><h3>▧ QCAI 시스템 주요 화면</h3><span>12+ SCREENS</span></div>
+ <div class="screen-grid">
+   <div class="screen-card" onclick="openProduct('dash')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:68%"></i><i style="height:77%"></i><i style="height:91%"></i></div><div class="thumb-table"><i></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">1</span><div><b>Dashboard</b><small>프로젝트 품질 현황 한눈에</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('drawing')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-image" style="background:linear-gradient(135deg,#d6d7d7,#7c8488)"></div></div></div><div class="screen-caption"><span class="screen-no">2</span><div><b>도면 AI</b><small>도면 분석 및 자동 추출</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('field')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-table"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">3</span><div><b>FIELD WELD</b><small>FIELD WELD 관리 및 추적</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('wir')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-image" style="background:linear-gradient(135deg,#e4e2db,#b4b0a7)"></div></div></div><div class="screen-caption"><span class="screen-no">4</span><div><b>WIR</b><small>WIR 자동작성 및 관리</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('weld')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div></div></div><div class="screen-caption"><span class="screen-no">5</span><div><b>용접검사</b><small>AI 용접검사 및 판정</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('progress')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-bars"><i style="height:28%"></i><i style="height:45%"></i><i style="height:62%"></i><i style="height:80%"></i><i style="height:92%"></i></div></div></div><div class="screen-caption"><span class="screen-no">6</span><div><b>공정률</b><small>공정률 및 실적 관리</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('photos')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main" style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px"><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div><div class="thumb-image"></div></div></div><div class="screen-caption"><span class="screen-no">7</span><div><b>사진대지</b><small>사진 자동 정리 및 보고서</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('material')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-table"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">8</span><div><b>자재관리</b><small>입고·검수·추적관리</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('prod')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-bars"><i style="height:22%"></i><i style="height:38%"></i><i style="height:58%"></i><i style="height:69%"></i><i style="height:88%"></i></div><div class="thumb-table"><i></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">9</span><div><b>생산성관리</b><small>인원·실적·생산성 분석</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('punch')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-table"><i style="background:#42232b"></i><i></i><i style="background:#443d1c"></i><i></i><i style="background:#42232b"></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">10</span><div><b>Punch · NCR</b><small>불량 및 조치 관리</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('report')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-image" style="background:linear-gradient(135deg,#d9d8d2,#9f9d94)"></div></div></div><div class="screen-caption"><span class="screen-no">11</span><div><b>보고서</b><small>보고서 자동 생성</small></div></div></div>
+   <div class="screen-card" onclick="openProduct('admin')"><div class="screen-thumb"><div class="thumb-side"></div><div class="thumb-main"><div class="thumb-table"><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="screen-caption"><span class="screen-no">12</span><div><b>관리자</b><small>시스템 및 사용자 관리</small></div></div></div>
+ </div>
+</section>
+
+<section class="value-strip">
+ <div class="value-item"><span class="vicon">🧠</span><div><b style="font-size:13px">AI 기술 적용</b><small>도면분석 / 용접검사 AI</small></div></div>
+ <div class="value-item"><span class="vicon">⚡</span><div><b style="font-size:13px">실시간 데이터</b><small>현장 데이터 실시간 수집</small></div></div>
+ <div class="value-item"><span class="vicon">🎯</span><div><b style="font-size:13px">품질 향상</b><small>재작업 최소화</small></div></div>
+ <div class="value-item"><span class="vicon">📈</span><div><b style="font-size:13px">업무 효율</b><small>업무 자동화</small></div></div>
+ <div class="value-item"><div><b>12+</b><small>프로젝트 진행 중</small></div></div>
+ <div class="value-item"><div><b>8,542+</b><small>FIELD WELD 관리</small></div></div>
+ <div class="value-item"><div><b style="color:#49dfb1">96.3%</b><small>검사 합격률</small></div></div>
+ <div class="value-item"><div><b style="color:#b163ec">24/7</b><small>시스템 운영</small></div></div>
+</section>
+</section>
+
+<div id="login" class="hidden"><div class="loginbox">
+<div class="login-visual">
+ <div class="login-logo">🔔</div>
+ <div class="kicker" style="margin-top:28px">QUALITY INTELLIGENCE PLATFORM</div>
+ <h1>현장의 품질 데이터를<br><span>하나의 흐름으로.</span></h1>
+ <p>도면부터 FIELD WELD, WIR, 용접검사, 자재 Traceability, Punch/NCR와 보고서까지 반도체 배관 품질관리 업무를 연결합니다.</p>
+ <div class="login-points">
+  <div class="login-point"><i>📐</i><span>도면 · Joint · Spool 데이터 통합</span></div>
+  <div class="login-point"><i>🔍</i><span>AI 기반 용접검사 표준 결과</span></div>
+  <div class="login-point"><i>📊</i><span>실시간 품질 KPI · 공정률 Dashboard</span></div>
+ </div>
+ <div class="login-system"><span><b>● SYSTEM ONLINE</b></span><span>QCAI Professional</span></div>
+</div>
+<div class="login-form-side">
+ <div class="eyebrow">SECURE ACCESS</div>
+ <h2>QCAI 접속</h2>
+ <p class="login-sub">프로젝트 품질관리 플랫폼에 로그인하세요.</p>
+ <div class="field"><label>아이디</label><input id="uid" value="admin" placeholder="User ID"></div>
+ <div class="field"><label>비밀번호</label><input id="pw" type="password" value="1234" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+ <button class="btn primary login-submit" style="width:100%" onclick="doLogin()">QCAI 접속 →</button>
+ <div class="demo-account"><span>DEMO ACCOUNT</span><b>admin / 1234</b></div>
+ <button class="btn ghost login-close" style="width:100%" onclick="closeLogin()">홈으로 돌아가기</button>
+ <p class="note" style="text-align:center;margin-top:18px">QCAI · Semiconductor Piping Quality Platform</p>
+</div></div></div>
+
+<section id="app" class="hidden"><div class="shell"><aside class="side"><h2>🔔 QCAI</h2><select style="width:100%;padding:10px;background:#0d2137;color:white;border:1px solid #285070;border-radius:9px;margin-bottom:12px"><option>Y1 FAB · F02 배관</option><option>P3 Utility Project</option></select><div class="menu" id="menu"></div></aside>
+<main><div class="mainhead"><b id="title">Dashboard</b><div><button class="btn ghost" onclick="goHome()">🏠 홈</button> <span class="badge ok">● Online</span> <button class="btn ghost" onclick="logout()">로그아웃</button></div></div><div id="content" class="content"></div></main></div></section>
+<script src="assets/js/app.js" defer></script></body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "qcai-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create qcai-db",
+    "db:migrate:local": "wrangler d1 migrations apply qcai-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply qcai-db --remote",
+    "r2:create": "wrangler r2 bucket create qcai-files"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
